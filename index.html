@@ -841,7 +841,14 @@ const N = v => { v=String(v??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".in
 const YES = v => !["لا","no","0","false","مخفي","خلصان"].includes(String(v??"").trim().toLowerCase());
 function imgUrl(u){u=String(u||"").trim();const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/);return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w800":u}
 function parseCSV(txt){const rows=[];let r=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c=='"'&&txt[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
-const getTab = name => fetch("https://docs.google.com/spreadsheets/d/"+encodeURIComponent(CONFIG.sheetId)+"/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent(name)).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>parseCSV(t).filter(r=>r.some(c=>c.trim())));
+/* headers=1: جوجل ساعات بيدمج أول صفين في عنوان واحد لو سبناه يخمّن.
+   ولو اسم التبويب غلط جوجل بيرجّع أول تبويب في الملف بدل ما يدي خطأ، فبنتأكد إن أول عنوان هو المتوقع وإلا نتجاهل التبويب ونسيب محتوى الموقع الأصلي. */
+const TAB_HEAD = {"المنتجات":["الكود","الاسم"],"الروتينات":["الكود","اسم الروتين"],"الإعدادات":["المفتاح","القيمة"],"التقييمات":["اسم العميلة","عدد النجوم"]};
+const getTab = name => fetch("https://docs.google.com/spreadsheets/d/"+encodeURIComponent(CONFIG.sheetId)+"/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent(name),{cache:"no-store"})
+  .then(r=>{if(!r.ok)throw 0;return r.text()})
+  .then(t=>{const rows=parseCSV(t.replace(/^\uFEFF/,"")).filter(r=>r.some(c=>c.trim()));const h=rows[0]||[],need=TAB_HEAD[name]||[];
+    if(!need.every((k,i)=>String(h[i]||"").trim().startsWith(k))){console.warn("Dr.Reham sheet: تبويب «"+name+"» مش موجود أو عناوينه اتغيرت",h);return null}
+    return rows});
 async function loadSheet(){
   if(!CONFIG.sheetId) return;
   const [pr,rt,st,rv] = await Promise.all(["المنتجات","الروتينات","الإعدادات","التقييمات"].map(n=>getTab(n).catch(()=>null)));
