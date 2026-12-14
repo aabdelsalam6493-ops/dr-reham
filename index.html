@@ -452,6 +452,7 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
         <div class="tiny" id="phoneHint">رقم يتواصل عليه المندوب لتسليم الطلب</div>
         <label class="lb" for="zone">منطقة التوصيل</label>
         <select class="f" id="zone"></select>
+        <div class="tiny" id="zoneNote" hidden>سعر التوصيل يتحدد بعد إرسال العنوان وتأكيده على واتساب.</div>
         <label class="lb" for="addr">العنوان بالتفصيل</label>
         <input class="f" id="addr" placeholder="القرية أو الشارع وعلامة مميزة">
         <label class="lb" for="notes">ملاحظة أو ميعاد مناسب للتوصيل (اختياري)</label>
@@ -509,7 +510,6 @@ const CONFIG = {
   offerText: "شحن مجاني داخل حوش عيسى للأوردرات فوق 600 ج.م 🚚",
   heroImage: "",           // صورة الهيرو: حطي اسم الصورة هنا، مثلاً "images/hero.jpg"
   areas: ["حوش عيسى","القرى التابعة لحوش عيسى"],   // نطاق التغطية
-  villages: [],            // أسعار التوصيل للقرى: [["اسم القرية", السعر]]. null = يتحدد على واتساب. بتتملى من تبويب «مناطق التوصيل» في الجدول
   hours: [["يومياً","من 10 صباحاً لـ 10 مساءً"]],
   returnPolicy: "المنتج يترجع لو وصل غلط أو تالف وقت الاستلام. المنتجات المفتوحة مبتترجعش عشان سلامتك.",
   socials: [["فيسبوك",""],["إنستجرام",""]],
@@ -656,18 +656,14 @@ function render(){
     : `<p class="empty">مفيش نتايج. جربي كلمة تانية أو ابعتي لنا على واتساب وهنجيبهولك.</p>`;
   renderCart();
 }
-/* مناطق التوصيل: حوش عيسى أولاً، بعدها القرى، وفي الآخر "قرية تانية" */
-const OTHER_ZONE = "قرية تانية (مش في القايمة)";
-function zones(){
-  return [{name:"حوش عيسى",fee:CONFIG.deliveryFee,home:true}]
-    .concat(CONFIG.villages.filter(v=>v[0]).map(v=>({name:v[0],fee:(v[1]===""||v[1]==null)?null:+v[1]})))
-    .concat([{name:OTHER_ZONE,fee:null,other:true}]);
-}
+/* منطقة التوصيل: حوش عيسى بسعر ثابت، أي قرية تانية السعر بيتحدد بعد إرسال العنوان */
+const OTHER_ZONE = "قرية تانية";
+const zones = () => [{name:"حوش عيسى",fee:CONFIG.deliveryFee,home:true},{name:OTHER_ZONE,fee:null}];
 const zoneOf = () => { const zs=zones(), el=$("#zone"); return zs.find(z=>el&&z.name===el.value)||zs[0] };
-const feeTxt = f => f==null ? "يتحدد على واتساب" : f ? money(f) : "مجاني";
+const feeTxt = f => f==null ? "يتحدد بعد إرسال العنوان" : f ? money(f) : "مجاني";
 function fillZones(){
   const el=$("#zone"), cur=el.value;
-  el.innerHTML = zones().map(z=>`<option value="${esc(z.name)}">${esc(z.name)} · ${feeTxt(z.fee)}</option>`).join("");
+  el.innerHTML = zones().map(z=>`<option value="${esc(z.name)}">${esc(z.name)} · ${z.fee==null?"السعر حسب المكان":feeTxt(z.fee)}</option>`).join("");
   if(zones().some(z=>z.name===cur)) el.value=cur;
 }
 function totals(){
@@ -691,9 +687,10 @@ function renderCart(){
     $("#ship").hidden=false;
   } else $("#ship").hidden=true;
   $("#sub").textContent = money(t.sub);
-  $("#shipLbl").textContent = "التوصيل ("+t.z.name.replace(/ \(.*\)$/,"")+")";
+  $("#shipLbl").textContent = "التوصيل ("+t.z.name+")";
   $("#shipFee").textContent = t.free ? "مجاني" : feeTxt(t.ship);
   $("#total").textContent = money(t.total) + (t.ship==null?" + التوصيل":"");
+  $("#zoneNote").hidden = t.ship!==null;
   $("#eta").textContent = t.lines.length ? "التوصيل المتوقع: "+leadText(t.lead).replace("يوصلك ","")+" · ومعاه استشارة مجانية" : "";
   $("#cbCount").textContent = "السلة ("+t.n+" قطعة) • "+money(t.total);
   $("#cbTotal").textContent = !t.z.home?"":t.free?"الشحن مجاني ✓":(CONFIG.freeDeliveryOver?"فاضل "+money(CONFIG.freeDeliveryOver-t.sub)+" على الشحن المجاني":"");
@@ -837,7 +834,7 @@ $("#form").addEventListener("submit",e=>{
   $("#err").textContent = err; if(err) return;
   const L=["طلب جديد من موقع Dr. Reham",""];
   t.lines.forEach(l=>{L.push(`• ${l.p.name} × ${l.n} = ${l.p.price*l.n} ${CONFIG.currency}`);if(l.p.routine)rItems(l.p.routine).forEach(x=>L.push("   - "+x.name))});
-  L.push("",`المنتجات: ${t.sub} ${CONFIG.currency}`,`منطقة التوصيل: ${t.z.name}`,`التوصيل: ${t.free?"مجاني":t.ship==null?"يتحدد على واتساب":t.ship+" "+CONFIG.currency}`,`الإجمالي: ${t.total} ${CONFIG.currency}${t.ship==null?" + التوصيل":""}`,"الدفع: كاش عند الاستلام",
+  L.push("",`المنتجات: ${t.sub} ${CONFIG.currency}`,`منطقة التوصيل: ${t.z.name}`,`التوصيل: ${t.free?"مجاني":t.ship==null?"يتحدد بعد إرسال العنوان":t.ship+" "+CONFIG.currency}`,`الإجمالي: ${t.total} ${CONFIG.currency}${t.ship==null?" (من غير التوصيل)":""}`,"الدفع: كاش عند الاستلام",
     `التوصيل المتوقع: ${leadText(t.lead).replace("يوصلك ","")}`,"",`الاسم: ${name}`,`الموبايل: ${normPhone(phone)}`,`العنوان: ${addr}`);
   if(notes)L.push("ملاحظة / ميعاد: "+notes);
   L.push("","عايزة الاستشارة المجانية مع الطلب ✔");
@@ -851,9 +848,9 @@ function applyConfig(){
 {const ph=$("#heroPh");if(CONFIG.heroImage&&ph)ph.outerHTML=`<img src="${esc(imgUrl(CONFIG.heroImage))}" alt="منتجات Dr. Reham">`}
 $("#areaList").innerHTML = CONFIG.areas.map(a=>`<li>${esc(a)}</li>`).join("");
 $("#feeBig").textContent = CONFIG.deliveryFee;
-$("#feeNote").textContent = CONFIG.currency + (CONFIG.freeDeliveryOver?" · ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"") + " · القرى: حسب المكان";
+$("#feeNote").textContent = CONFIG.currency + (CONFIG.freeDeliveryOver?" · ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"") + " · القرى: السعر بعد إرسال العنوان";
 $("#returnTxt").textContent = CONFIG.returnPolicy;
-$("#feeFaq").textContent = "داخل حوش عيسى "+money(CONFIG.deliveryFee)+(CONFIG.freeDeliveryOver?"، ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"")+". القرى التابعة السعر حسب المكان: اختاري قريتك في السلة وهيظهر السعر، ولو قريتك مش في القايمة هنقولك السعر على واتساب.";
+$("#feeFaq").textContent = "داخل حوش عيسى "+money(CONFIG.deliveryFee)+(CONFIG.freeDeliveryOver?"، ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"")+". القرى التابعة: سعر التوصيل يتحدد بعد إرسال العنوان وتأكيده على واتساب.";
 fillZones();
 {const hl=CONFIG.hours.map(h=>h[1]?h[0]+" "+h[1]:h[0]).join("، ");document.querySelectorAll(".hrsTxt").forEach(e=>e.textContent=hl)}
 $("#hours").innerHTML = `<b style="color:var(--brown)">مواعيد الرد على واتساب</b>`+CONFIG.hours.map(h=>`<p><span>${esc(h[0])}</span><b>${esc(h[1])}</b></p>`).join("")+``;
@@ -870,7 +867,7 @@ function imgUrl(u){u=String(u||"").trim();const m=u.match(/drive\.google\.com\/(
 function parseCSV(txt){const rows=[];let r=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c=='"'&&txt[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 /* headers=1: جوجل ساعات بيدمج أول صفين في عنوان واحد لو سبناه يخمّن.
    ولو اسم التبويب غلط جوجل بيرجّع أول تبويب في الملف بدل ما يدي خطأ، فبنتأكد إن أول عنوان هو المتوقع وإلا نتجاهل التبويب ونسيب محتوى الموقع الأصلي. */
-const TAB_HEAD = {"المنتجات":["الكود","الاسم"],"الروتينات":["الكود","اسم الروتين"],"الإعدادات":["المفتاح","القيمة"],"التقييمات":["اسم العميلة","عدد النجوم"],"مناطق التوصيل":["المنطقة","سعر التوصيل"]};
+const TAB_HEAD = {"المنتجات":["الكود","الاسم"],"الروتينات":["الكود","اسم الروتين"],"الإعدادات":["المفتاح","القيمة"],"التقييمات":["اسم العميلة","عدد النجوم"]};
 const getTab = name => fetch("https://docs.google.com/spreadsheets/d/"+encodeURIComponent(CONFIG.sheetId)+"/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent(name),{cache:"no-store"})
   .then(r=>{if(!r.ok)throw 0;return r.text()})
   .then(t=>{const rows=parseCSV(t.replace(/^\uFEFF/,"")).filter(r=>r.some(c=>c.trim()));const h=rows[0]||[],need=TAB_HEAD[name]||[];
@@ -878,7 +875,7 @@ const getTab = name => fetch("https://docs.google.com/spreadsheets/d/"+encodeURI
     return rows});
 async function loadSheet(){
   if(!CONFIG.sheetId) return;
-  const [pr,rt,st,rv,zn] = await Promise.all(["المنتجات","الروتينات","الإعدادات","التقييمات","مناطق التوصيل"].map(n=>getTab(n).catch(()=>null)));
+  const [pr,rt,st,rv] = await Promise.all(["المنتجات","الروتينات","الإعدادات","التقييمات"].map(n=>getTab(n).catch(()=>null)));
   if(pr && pr.length>1){
     const list = pr.slice(1).filter(r=>r[0]&&r[1]&&YES(r[8])).map(r=>({id:r[0].trim(),name:r[1].trim(),cat:(r[2]||"أخرى").trim(),tag:(r[3]||"").trim(),price:N(r[4]),old:N(r[5]),lead:N(r[6])||24,img:imgUrl(r[7]),note:r[9]||"",forWho:r[10]||"",avoid:r[11]||"",how:r[12]||""}));
     if(list.length){products=list;$("#sampleNote").hidden=true}
@@ -898,7 +895,6 @@ async function loadSheet(){
     CONFIG.socials=[["فيسبوك",g("لينك فيسبوك")||""],["إنستجرام",g("لينك إنستجرام")||""]];
     if(g("إظهار آراء العميلات")!==undefined) SHOW_REVIEWS=String(g("إظهار آراء العميلات")).trim()==="نعم";
   }
-  if(zn && zn.length>1) CONFIG.villages = zn.slice(1).filter(r=>r[0]&&r[0].trim()&&r[0].trim()!=="حوش عيسى"&&!/^[(（]/.test(r[0].trim())).map(r=>[r[0].trim(),String(r[1]??"").trim()===""?null:N(r[1])]);
   if(rv && rv.length>1){REVIEWS.length=0;rv.slice(1).filter(r=>r[2]&&YES(r[3])).forEach(r=>REVIEWS.push({name:r[0]||"عميلة",stars:N(r[1])||5,text:r[2]}))}
 }
 function paint(){
