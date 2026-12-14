@@ -503,7 +503,7 @@ const CONFIG = {
   hours: [["السبت للخميس","من 6 لـ 10 مساءً"],["الجمعة","من 2 لـ 10 مساءً"]],
   returnPolicy: "المنتج يترجع لو وصل غلط أو تالف وقت الاستلام. المنتجات المفتوحة مبتترجعش عشان سلامتك.",
   socials: [["فيسبوك",""],["إنستجرام",""]],
-  sheetCsvUrl: ""          // لاحقاً: رابط جدول جوجل المنشور CSV
+  sheetId: ""              // رقم جدول Google Sheets (الجزء الطويل في لينك الجدول). لما تحطيه، كل حاجة بتتحكمي فيها من الجدول
 };
 /* المنتجات (أمثلة). img: اسم صورة المنتج، lead: ساعات التوريد */
 const PRODUCTS = [
@@ -556,7 +556,7 @@ const ROUTINES = [
 ];
 /* التقييمات: ضيفي هنا كلام عميلات حقيقي بعد موافقتهم، مثلاً {name:"س. م.",stars:5,text:"..."} */
 const REVIEWS = [];
-const SHOW_REVIEWS = false;   // خليها true بعد ما تضيفي أول 3 آراء حقيقية
+let SHOW_REVIEWS = false;   // خليها true بعد ما تضيفي أول 3 آراء حقيقية
 
 /* أسئلة الاستشارة */
 const TOPICS = {
@@ -818,7 +818,8 @@ $("#form").addEventListener("submit",e=>{
 {const pl=$("#pills");const io=new IntersectionObserver(([en])=>pl.classList.toggle("stuck",en.intersectionRatio<1&&en.boundingClientRect.top<80),{threshold:[1],rootMargin:"-65px 0px 0px 0px"});io.observe(pl)}
 
 /* ===== تعبئة من الإعدادات ===== */
-if(CONFIG.heroImage){$("#heroPh").outerHTML=`<img src="${esc(CONFIG.heroImage)}" alt="منتجات Dr. Reham">`}
+function applyConfig(){
+{const ph=$("#heroPh");if(CONFIG.heroImage&&ph)ph.outerHTML=`<img src="${esc(imgUrl(CONFIG.heroImage))}" alt="منتجات Dr. Reham">`}
 $("#areaList").innerHTML = CONFIG.areas.map(a=>`<li>${esc(a)}</li>`).join("");
 $("#feeBig").textContent = CONFIG.deliveryFee;
 $("#feeNote").textContent = CONFIG.currency + (CONFIG.freeDeliveryOver?" · ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"");
@@ -827,14 +828,49 @@ $("#hours").innerHTML = `<b style="color:var(--brown)">مواعيد الرد ع�
 $("#socials").innerHTML = CONFIG.socials.filter(s=>s[1]).map(s=>`<a class="btn b2" href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join("");
 if(CONFIG.whatsapp){$("#waLink").href="https://wa.me/"+CONFIG.whatsapp;$("#waTxt").textContent="واتساب: +"+CONFIG.whatsapp}
 else{$("#waLink").removeAttribute("target");$("#waTxt").textContent="رقم واتساب هيتضاف هنا."}
-if(CONFIG.offerText){$("#offer").textContent=CONFIG.offerText;$("#offer").hidden=false}
-/* تحميل المنتجات من جدول جوجل (CSV) لو الرابط موجود. الأعمدة:
-   id,name,category,tag,price,old_price,lead_time_hours,image_url,available,dr_note,for_who,avoid,how_to_use */
+$("#offer").textContent=CONFIG.offerText||"";$("#offer").hidden=!CONFIG.offerText;
+}
+applyConfig();
+/* ===== التحكم من Google Sheets ===== */
+const N = v => { v=String(v??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[,،٬\s]/g,"").replace("٫","."); return +v||0 };
+const YES = v => !["لا","no","0","false","مخفي","خلصان"].includes(String(v??"").trim().toLowerCase());
+function imgUrl(u){u=String(u||"").trim();const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/);return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w800":u}
 function parseCSV(txt){const rows=[];let r=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c=='"'&&txt[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
-if(CONFIG.sheetCsvUrl){fetch(CONFIG.sheetCsvUrl).then(r=>r.text()).then(t=>{const rows=parseCSV(t).slice(1).filter(r=>r[0]&&r[1]&&(r[8]||"").trim()!=="لا");if(rows.length){products=rows.map(r=>({id:r[0],name:r[1],cat:r[2],tag:r[3],price:+r[4]||0,old:+r[5]||0,lead:+r[6]||24,img:r[7]||"",note:r[9]||"",forWho:r[10]||"",avoid:r[11]||"",how:r[12]||""}));$("#sampleNote").hidden=true;renderRoutines();render()}}).catch(()=>{})}
-{const r0=ROUTINES.find(r=>rItems(r).length);$("#heroFloat").textContent=r0?r0.name.replace(" الاقتصادي","")+" · "+money(r0.price):"";$("#heroFloat").hidden=!r0}
-renderRoutines(); if(SHOW_REVIEWS){renderReviews()}else{$("#reviews").hidden=true}
-render();
+const getTab = name => fetch("https://docs.google.com/spreadsheets/d/"+encodeURIComponent(CONFIG.sheetId)+"/gviz/tq?tqx=out:csv&sheet="+encodeURIComponent(name)).then(r=>{if(!r.ok)throw 0;return r.text()}).then(t=>parseCSV(t).filter(r=>r.some(c=>c.trim())));
+async function loadSheet(){
+  if(!CONFIG.sheetId) return;
+  const [pr,rt,st,rv] = await Promise.all(["المنتجات","الروتينات","الإعدادات","التقييمات"].map(n=>getTab(n).catch(()=>null)));
+  if(pr && pr.length>1){
+    const list = pr.slice(1).filter(r=>r[0]&&r[1]&&YES(r[8])).map(r=>({id:r[0].trim(),name:r[1].trim(),cat:(r[2]||"أخرى").trim(),tag:(r[3]||"").trim(),price:N(r[4]),old:N(r[5]),lead:N(r[6])||24,img:imgUrl(r[7]),note:r[9]||"",forWho:r[10]||"",avoid:r[11]||"",how:r[12]||""}));
+    if(list.length){products=list;$("#sampleNote").hidden=true}
+  }
+  if(rt && rt.length>1){ROUTINES.length=0;rt.slice(1).filter(r=>r[0]&&r[1]&&YES(r[6])).forEach(r=>ROUTINES.push({id:r[0].trim(),name:r[1].trim(),tag:(r[2]||"").trim(),desc:r[3]||"",items:String(r[4]||"").split(/[,،\s]+/).filter(Boolean),price:N(r[5])}))}
+  if(st && st.length>1){
+    const m={};st.slice(1).forEach(r=>{if(r[0])m[r[0].trim()]=(r[1]||"").trim()});
+    const g=k=>m[k];
+    if(g("رقم الواتساب")) CONFIG.whatsapp=g("رقم الواتساب").replace(/\D/g,"").replace(/^0/,"20");
+    if(g("مصاريف التوصيل")!==undefined&&g("مصاريف التوصيل")!=="") CONFIG.deliveryFee=N(g("مصاريف التوصيل"));
+    if(g("شحن مجاني فوق")!==undefined&&g("شحن مجاني فوق")!=="") CONFIG.freeDeliveryOver=N(g("شحن مجاني فوق"));
+    if(g("نص العرض (الشريط فوق)")!==undefined) CONFIG.offerText=g("نص العرض (الشريط فوق)");
+    if(g("صورة الهيرو")) CONFIG.heroImage=g("صورة الهيرو");
+    if(g("مناطق التغطية")) CONFIG.areas=g("مناطق التغطية").split(/[,،]/).map(x=>x.trim()).filter(Boolean);
+    if(g("مواعيد الرد 1")||g("مواعيد الرد 2")) CONFIG.hours=[g("مواعيد الرد 1"),g("مواعيد الرد 2")].filter(Boolean).map(x=>{const i=x.indexOf(":");return i>0?[x.slice(0,i).trim(),x.slice(i+1).trim()]:[x,""]});
+    if(g("سياسة الإرجاع")) CONFIG.returnPolicy=g("سياسة الإرجاع");
+    CONFIG.socials=[["فيسبوك",g("لينك فيسبوك")||""],["إنستجرام",g("لينك إنستجرام")||""]];
+    if(g("إظهار آراء العميلات")!==undefined) SHOW_REVIEWS=String(g("إظهار آراء العميلات")).trim()==="نعم";
+  }
+  if(rv && rv.length>1){REVIEWS.length=0;rv.slice(1).filter(r=>r[2]&&YES(r[3])).forEach(r=>REVIEWS.push({name:r[0]||"عميلة",stars:N(r[1])||5,text:r[2]}))}
+}
+function paint(){
+  applyConfig();
+  const r0=ROUTINES.find(r=>rItems(r).length);$("#heroFloat").textContent=r0?r0.name.replace(" الاقتصادي","")+" · "+money(r0.price):"";$("#heroFloat").hidden=!r0;
+  $("#areaList").innerHTML = CONFIG.areas.map(a=>`<li>${esc(a)}</li>`).join("");
+  renderRoutines();
+  if(SHOW_REVIEWS){renderReviews();$("#reviews").hidden=false}else{$("#reviews").hidden=true}
+  render();
+}
+paint();
+loadSheet().then(paint).catch(()=>{});
 }
 </script>
 </body>
