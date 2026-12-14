@@ -350,7 +350,7 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
     <p class="lede">من غير تسجيل ولا دفع أونلاين.</p>
     <div class="how">
       <div><b>اختاري منتجاتك</b><span>روتين جاهز أو منتجات لوحدها.</span></div>
-      <div><b>افتحي السلة</b><span>اكتبي اسمك وعنوانك في حوش عيسى.</span></div>
+      <div><b>افتحي السلة</b><span>اكتبي اسمك ورقم موبايلك وعنوانك في حوش عيسى.</span></div>
       <div><b>ابعتي على واتساب</b><span>الطلب بيتبعت رسالة جاهزة، وبنرد نأكد.</span></div>
       <div><b>استلمي وادفعي</b><span>خلال 24 لـ 48 ساعة، كاش عند الاستلام.</span></div>
     </div>
@@ -443,6 +443,9 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
         <div class="tiny" id="eta"></div>
         <label class="lb" for="name">الاسم</label>
         <input class="f" id="name" autocomplete="name" placeholder="اسمك">
+        <label class="lb" for="phone">رقم الموبايل</label>
+        <input class="f" id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-describedby="phoneHint">
+        <div class="tiny" id="phoneHint">رقم يتواصل عليه المندوب لتسليم الطلب</div>
         <label class="lb" for="addr">العنوان (حوش عيسى أو القرية)</label>
         <input class="f" id="addr" placeholder="القرية أو الشارع وعلامة مميزة">
         <label class="lb" for="notes">ملاحظة أو ميعاد مناسب للتوصيل (اختياري)</label>
@@ -691,7 +694,9 @@ function renderReviews(){
    : [1,2,3].map(()=>`<article class="ph"><span class="stars">☆☆☆☆☆</span><p>مكان تقييم عميلة حقيقية من حوش عيسى</p><small>بيتضاف بعد أول الطلبات</small></article>`).join("");
   $("#rvLede").textContent = list.length ? "كلام عميلاتنا زي ما بعتوه." : "دي أماكن فاضية لتقييمات حقيقية، هتتملي من رسايل العميلات بعد موافقتهم.";
 }
-const phoneOk = p => /^01[0125]\d{8}$/.test(p.replace(/\D/g,"").replace(/^20(?=1)/,"0").replace(/^1/,"01"));
+/* رقم الموبايل: يقبل الأرقام العربية والمسافات و+20، ويرجع 01xxxxxxxxx */
+const normPhone = p => String(p??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"").replace(/^0020(?=1)/,"0").replace(/^20(?=1)/,"0").replace(/^1/,"01");
+const phoneOk = p => /^01[0125]\d{8}$/.test(normPhone(p));
 function sendWA(msg){
   if(!CONFIG.whatsapp){$("#pvMsg").textContent=msg;open("#preview");return}
   const a=document.createElement("a");a.href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
@@ -803,13 +808,13 @@ $("#cartTitle").tabIndex=-1;
 $("#q").addEventListener("input",e=>{query=e.target.value;render()});
 $("#form").addEventListener("submit",e=>{
   e.preventDefault();
-  const t=totals(), name=$("#name").value.trim(), addr=$("#addr").value.trim(), notes=$("#notes").value.trim();
-  const err = !t.lines.length?"السلة فاضية":!name?"اكتبي اسمك":!addr?"اكتبي العنوان عشان نعرف نوصلك":"";
+  const t=totals(), name=$("#name").value.trim(), phone=$("#phone").value.trim(), addr=$("#addr").value.trim(), notes=$("#notes").value.trim();
+  const err = !t.lines.length?"السلة فاضية":!name?"اكتبي اسمك":!phone?"اكتبي رقم موبايلك عشان المندوب يكلمك":!phoneOk(phone)?"رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01":!addr?"اكتبي العنوان عشان نعرف نوصلك":"";
   $("#err").textContent = err; if(err) return;
   const L=["طلب جديد من موقع Dr. Reham",""];
   t.lines.forEach(l=>{L.push(`• ${l.p.name} × ${l.n} = ${l.p.price*l.n} ${CONFIG.currency}`);if(l.p.routine)rItems(l.p.routine).forEach(x=>L.push("   - "+x.name))});
   L.push("",`المنتجات: ${t.sub} ${CONFIG.currency}`,`التوصيل: ${t.ship?t.ship+" "+CONFIG.currency:"مجاني"}`,`الإجمالي: ${t.total} ${CONFIG.currency}`,"الدفع: كاش عند الاستلام",
-    `التوصيل المتوقع: ${leadText(t.lead).replace("يوصلك ","")}`,"",`الاسم: ${name}`,`العنوان: ${addr}`);
+    `التوصيل المتوقع: ${leadText(t.lead).replace("يوصلك ","")}`,"",`الاسم: ${name}`,`الموبايل: ${normPhone(phone)}`,`العنوان: ${addr}`);
   if(notes)L.push("ملاحظة / ميعاد: "+notes);
   L.push("","عايزة الاستشارة المجانية مع الطلب ✔");
   sendWA(L.join("\n"));
