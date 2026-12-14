@@ -276,6 +276,7 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
         <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#C9A66B"/><path d="M7 12.5l3 3 7-7" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>منتجات أصلية 100%</span>
         <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#C9A66B"/><path d="M12 5.5c3 4 4 6 0 9.5-4-3.5-3-5.5 0-9.5z" fill="#fff"/><path d="M8 18h8" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>بإشراف د. ريهام</span>
         <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#C9A66B"/><rect x="6" y="8" width="12" height="8" rx="1.5" fill="none" stroke="#fff" stroke-width="2"/><circle cx="12" cy="12" r="1.8" fill="#fff"/></svg>الدفع عند الاستلام</span>
+        <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#C9A66B"/><path d="M12 6.5V12l3.5 2.5" stroke="#fff" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>بنرد <i class="hrsTxt" style="font-style:normal"></i></span>
       </div>
     </div>
     <div class="show" id="heroShow">
@@ -384,7 +385,7 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
     <p class="lede">التوصيل حالياً داخل حوش عيسى والقرى التابعة ليها.</p>
     <div class="dgrid">
       <div class="times">
-        <div><strong id="feeBig"></strong><p><b>مصاريف التوصيل</b><br><span id="feeNote"></span></p></div>
+        <div><strong id="feeBig"></strong><p><b>مصاريف التوصيل داخل حوش عيسى</b><br><span id="feeNote"></span></p></div>
         <div><strong>24</strong><p><b>ساعة للمنتجات المتاحة بسرعة</b><br><span>ميعاد كل منتج مكتوب على الكارت بتاعه، وأغلب الطلبات بتوصل خلال 48 ساعة.</span></p></div>
       </div>
       <div class="cover">
@@ -397,6 +398,8 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
     <div class="faq" style="margin-top:28px">
       <details><summary>المنتجات أصلية؟</summary><p>أيوه، بنجيبها من موردين معروفين، وبنراجع تاريخ الصلاحية قبل ما تخرج.</p></details>
       <details><summary>ينفع أرجّع المنتج؟</summary><p id="returnTxt"></p></details>
+      <details><summary>التوصيل بكام؟</summary><p id="feeFaq"></p></details>
+      <details><summary>مواعيد الرد على الطلبات إمتى؟</summary><p>بنرد على الطلبات والرسائل <span class="hrsTxt"></span>. الرسالة اللي بتوصل بعد المواعيد دي بنرد عليها أول ما المواعيد تبدأ.</p></details>
       <details><summary>بتوصلوا بره حوش عيسى؟</summary><p>لسه لأ. بنوصل لحوش عيسى والقرى التابعة بس عشان نضمن ميعاد التوصيل.</p></details>
       <details><summary>المنتج اللي عايزاه مش موجود</summary><p>ابعتي اسمه على واتساب، ولو متاح عند الموردين هنجيبهولك.</p></details>
     </div>
@@ -419,6 +422,7 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
   <div class="wrap">
     <b>Dr. Reham</b>
     <span>التوصيل داخل حوش عيسى والقرى التابعة · الدفع كاش عند الاستلام</span>
+    <span>مواعيد الرد على الطلبات: <span class="hrsTxt"></span></span>
     <span style="opacity:.8">الاستشارة نصيحة عامة في العناية الشخصية ومش بديل عن الكشف الطبي.</span>
   </div>
 </footer>
@@ -438,7 +442,7 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
       <div class="items" id="items"></div>
       <div class="sum" id="sumBox">
         <div class="l"><span>المنتجات</span><b id="sub"></b></div>
-        <div class="l"><span>التوصيل</span><b id="shipFee"></b></div>
+        <div class="l"><span>التوصيل (داخل حوش عيسى)</span><b id="shipFee"></b></div>
         <div class="l tot"><span>الإجمالي</span><b id="total"></b></div>
         <div class="tiny" id="eta"></div>
         <label class="lb" for="name">الاسم</label>
@@ -455,7 +459,7 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
     <div class="pfoot">
       <div class="err" id="err"></div>
       <button class="btn bw" type="submit" id="sendBtn">إرسال الطلب على واتساب</button>
-      <div class="tiny">الدفع كاش عند الاستلام. هنرد عليكي على واتساب نأكد الطلب والميعاد.</div>
+      <div class="tiny">الدفع كاش عند الاستلام. هنرد عليكي على واتساب نأكد الطلب والميعاد، <span class="hrsTxt"></span>.</div>
     </div>
   </form>
 </div>
@@ -503,7 +507,7 @@ const CONFIG = {
   offerText: "شحن مجاني داخل حوش عيسى للأوردرات فوق 600 ج.م 🚚",
   heroImage: "",           // صورة الهيرو: حطي اسم الصورة هنا، مثلاً "images/hero.jpg"
   areas: ["حوش عيسى","القرى التابعة لحوش عيسى"],   // نطاق التغطية
-  hours: [["السبت للخميس","من 6 لـ 10 مساءً"],["الجمعة","من 2 لـ 10 مساءً"]],
+  hours: [["يومياً","من 10 صباحاً لـ 10 مساءً"]],
   returnPolicy: "المنتج يترجع لو وصل غلط أو تالف وقت الاستلام. المنتجات المفتوحة مبتترجعش عشان سلامتك.",
   socials: [["فيسبوك",""],["إنستجرام",""]],
   sheetId: "1sD4AOZBEn8FyLtBgSimbG_21Vf7r3cGWjQT4zNBweew"              // رقم جدول Google Sheets (الجزء الطويل في لينك الجدول). لما تحطيه، كل حاجة بتتحكمي فيها من الجدول
@@ -813,7 +817,7 @@ $("#form").addEventListener("submit",e=>{
   $("#err").textContent = err; if(err) return;
   const L=["طلب جديد من موقع Dr. Reham",""];
   t.lines.forEach(l=>{L.push(`• ${l.p.name} × ${l.n} = ${l.p.price*l.n} ${CONFIG.currency}`);if(l.p.routine)rItems(l.p.routine).forEach(x=>L.push("   - "+x.name))});
-  L.push("",`المنتجات: ${t.sub} ${CONFIG.currency}`,`التوصيل: ${t.ship?t.ship+" "+CONFIG.currency:"مجاني"}`,`الإجمالي: ${t.total} ${CONFIG.currency}`,"الدفع: كاش عند الاستلام",
+  L.push("",`المنتجات: ${t.sub} ${CONFIG.currency}`,`التوصيل (حوش عيسى): ${t.ship?t.ship+" "+CONFIG.currency:"مجاني"}`,`الإجمالي: ${t.total} ${CONFIG.currency}`,"الدفع: كاش عند الاستلام",
     `التوصيل المتوقع: ${leadText(t.lead).replace("يوصلك ","")}`,"",`الاسم: ${name}`,`الموبايل: ${normPhone(phone)}`,`العنوان: ${addr}`);
   if(notes)L.push("ملاحظة / ميعاد: "+notes);
   L.push("","عايزة الاستشارة المجانية مع الطلب ✔");
@@ -829,6 +833,8 @@ $("#areaList").innerHTML = CONFIG.areas.map(a=>`<li>${esc(a)}</li>`).join("");
 $("#feeBig").textContent = CONFIG.deliveryFee;
 $("#feeNote").textContent = CONFIG.currency + (CONFIG.freeDeliveryOver?" · ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"");
 $("#returnTxt").textContent = CONFIG.returnPolicy;
+$("#feeFaq").textContent = CONFIG.deliveryFee+" "+CONFIG.currency+" داخل حوش عيسى والقرى التابعة"+(CONFIG.freeDeliveryOver?"، ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"")+".";
+{const hl=CONFIG.hours.map(h=>h[1]?h[0]+" "+h[1]:h[0]).join("، ");document.querySelectorAll(".hrsTxt").forEach(e=>e.textContent=hl)}
 $("#hours").innerHTML = `<b style="color:var(--brown)">مواعيد الرد على واتساب</b>`+CONFIG.hours.map(h=>`<p><span>${esc(h[0])}</span><b>${esc(h[1])}</b></p>`).join("")+``;
 $("#socials").innerHTML = CONFIG.socials.filter(s=>s[1]).map(s=>`<a class="btn b2" href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join("");
 if(CONFIG.whatsapp){$("#waLink").href="https://wa.me/"+CONFIG.whatsapp;$("#waTxt").textContent="واتساب: +"+CONFIG.whatsapp}
