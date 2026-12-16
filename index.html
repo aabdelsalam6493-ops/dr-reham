@@ -7,7 +7,7 @@
 <meta name="claude:search" content="An Arabic right-to-left light-themed website for a pharmacist-led personal care shop. Visitors pick ready-made care routines or single products, open product details in a bottom sheet, use a sticky cart bar with a free-delivery progress meter, take a step-by-step skin and hair consultation, and send the order or answers as one WhatsApp message with cash on delivery. Soft blush, beige and gold boutique look with a serif logo.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--bg:#FBF6F2;--card:#fff;--ink:#3E2724;--mute:#7E6863;--blush:#E8C4C0;--blush2:#F6E4DF;--beige:#F3E6DA;--gold:#C9A66B;--golddk:#9C7A3F;--brown:#7A4B47;--onbrown:#FBF6F2;--line:#EADBD5;--wa:#1F8A4C;--sh:0 10px 30px rgba(122,75,71,.12)}
+:root{color-scheme:light;--bg:#FBF6F2;--card:#fff;--ink:#3E2724;--mute:#5E4A46;--blush:#E8C4C0;--blush2:#F6E4DF;--beige:#F3E6DA;--gold:#C9A66B;--golddk:#9C7A3F;--brown:#7A4B47;--onbrown:#FBF6F2;--line:#EADBD5;--wa:#1F8A4C;--sh:0 10px 30px rgba(122,75,71,.12)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:128px}
 body{font-variant-numeric:lining-nums;margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif;overflow-x:clip}
@@ -69,7 +69,7 @@ nav a:hover{background:var(--beige)}
 .rt li i{flex:none;width:26px;height:26px;border-radius:50%;background:var(--blush2);color:var(--brown);font:700 13px/26px inherit;text-align:center;font-style:normal}
 .rt .pr{display:flex;gap:10px;align-items:baseline;margin-top:auto;padding-top:6px;border-top:1px dashed var(--line)}
 .rt .pr b{font:600 26px "Playfair Display",serif;color:var(--brown)}
-.rt .pr s{color:var(--mute)}
+.rt .pr s{color:#4A3A37;font-size:17px;text-decoration-color:#B4432F;text-decoration-thickness:2px}
 .rt .pr em{font-style:normal;color:var(--golddk);font-weight:700;font-size:14px;margin-inline-start:auto;background:#FBF1DE;border:1px solid var(--gold);border-radius:999px;padding:1px 10px}
 /* shop */
 #shop{background:var(--beige);padding-top:clamp(36px,6vw,64px)}
@@ -90,13 +90,13 @@ nav a:hover{background:var(--beige)}
 .badge{position:absolute;top:10px;inset-inline-start:10px;background:var(--gold);color:#fff;font-size:13px;font-weight:700;border-radius:10px;padding:2px 9px;z-index:1}
 .card .body{padding:10px 12px 4px;display:flex;flex-direction:column;gap:5px;flex:1}
 .chip{align-self:flex-start;background:var(--blush2);color:var(--brown);font-size:12px;font-weight:700;border-radius:10px;padding:1px 9px}
-.card h3{font-size:15px;margin:0;line-height:1.45}
+.card h3{font-size:16px;font-weight:700;color:var(--ink);margin:0;line-height:1.45}
 .dr{font-size:13px;color:var(--ink);background:var(--beige);border-inline-start:3px solid var(--gold);border-radius:6px;padding:4px 8px;margin:0;line-height:1.5}
 .dr b{color:var(--golddk)}
 .lead{font-size:13px;color:var(--mute)}
 .price{display:flex;gap:8px;align-items:baseline;flex-wrap:wrap;margin-top:auto}
-.price b{font:600 19px "Playfair Display",serif;color:var(--brown)}
-.price s{color:var(--mute);font-size:13px}
+.price b{font:700 21px "Playfair Display",serif;color:var(--brown)}
+.price s{color:#4A3A37;font-size:15px;font-weight:500;text-decoration-color:#B4432F;text-decoration-thickness:2px}
 .add{margin:6px 12px 12px;min-height:46px;border-radius:14px;border:0;background:var(--brown);color:var(--onbrown);font-weight:700}
 .add.in{background:var(--card);color:var(--brown);border:1.5px solid var(--brown)}
 .empty{grid-column:1/-1;text-align:center;color:var(--mute);padding:40px 0}
@@ -245,7 +245,7 @@ label.lb{font-size:14px;font-weight:500;color:var(--brown)}
 .sumc p span{color:var(--mute)}
 pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font:14px/1.6 "IBM Plex Sans Arabic",sans-serif;margin:0;max-height:50vh;overflow:auto}
 @media(max-width:900px){nav{display:none;position:absolute;top:64px;inset-inline:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}nav.open{display:flex}.menu{display:block;margin-inline-start:auto}.how{grid-template-columns:repeat(2,minmax(0,1fr))}.rgrid{grid-template-columns:1fr}}
-@media(max-width:700px){.hero .wrap,.cgrid,.agrid,.dgrid,.cband,.perks{grid-template-columns:1fr}.cbtn .btn{flex:1 1 140px;white-space:nowrap;padding:0 14px}.hero{padding-bottom:28px}.show{aspect-ratio:4/3.4}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.agrid svg{max-width:200px}.card h3{font-size:14px}.dr{font-size:12px}.hero h1{font-size:34px}}
+@media(max-width:700px){.hero .wrap,.cgrid,.agrid,.dgrid,.cband,.perks{grid-template-columns:1fr}.cbtn .btn{flex:1 1 140px;white-space:nowrap;padding:0 14px}.hero{padding-bottom:28px}.show{aspect-ratio:4/3.4}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.agrid svg{max-width:200px}.card h3{font-size:15px}.dr{font-size:12px}.hero h1{font-size:34px}}
 @media(max-width:560px){.wz{height:100%;border-radius:0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 </style>
@@ -633,7 +633,7 @@ function renderRoutines(){
   $("#rgrid").innerHTML = ROUTINES.filter(r=>rItems(r).length).map(r=>{const full=rFull(r);return `<article class="rt">
     ${r.tag?`<span class="tag">${esc(r.tag)}</span>`:""}
     <h3>${esc(r.name)}</h3><p>${esc(r.desc)}</p>
-    <ol>${rItems(r).map((p,i)=>`<li><i>${i+1}</i><span>${esc(p.name)}</span></li>`).join("")}</ol>
+    <ol>${rItems(r).map((p,i)=>`<li><i>${i+1}</i><span dir="auto">${esc(p.name)}</span></li>`).join("")}</ol>
     <div class="pr"><b>${money(r.price)}</b>${full>r.price?`<s>${money(full)}</s><em>وفّري ${money(full-r.price)}</em>`:""}</div>
     <span class="tiny">${leadText(rLead(r))}</span>
     <button class="btn b1" data-add="${esc(r.id)}">أضيفي الروتين كامل للسلة</button></article>`}).join("");
@@ -648,7 +648,7 @@ function render(){
     ${p.old>p.price?`<span class="badge">خصم ${Math.round(100-p.price*100/p.old)}%</span>`:""}
     <button class="open" data-open="${esc(p.id)}" aria-label="تفاصيل ${esc(p.name)}">
     <div class="pic">${pic(p)}</div>
-    <div class="body">${p.tag?`<span class="chip">${esc(p.tag)}</span>`:""}<h3>${esc(p.name)}</h3>
+    <div class="body">${p.tag?`<span class="chip">${esc(p.tag)}</span>`:""}<h3 dir="auto">${esc(p.name)}</h3>
     ${p.note?`<p class="dr"><b>رأي د. ريهام:</b> ${esc(p.note)}</p>`:""}
     <span class="lead">${leadText(p.lead)}</span>
     <div class="price"><b>${money(p.price)}</b>${p.old>p.price?`<s>${money(p.old)}</s>`:""}</div></div></button>
@@ -677,7 +677,7 @@ function totals(){
 function renderCart(){
   const t = totals();
   $("#cartCount").textContent = t.n;
-  $("#items").innerHTML = t.lines.length ? t.lines.map(l=>`<div class="row"><div><b>${esc(l.p.name)}</b>${l.p.routine?`<div class="tiny">${rItems(l.p.routine).map(x=>esc(x.name)).join(" + ")}</div>`:""}<div class="tiny">${money(l.p.price)} · ${leadText(l.p.lead)}</div></div>
+  $("#items").innerHTML = t.lines.length ? t.lines.map(l=>`<div class="row"><div><b dir="auto">${esc(l.p.name)}</b>${l.p.routine?`<div class="tiny">${rItems(l.p.routine).map(x=>esc(x.name)).join(" + ")}</div>`:""}<div class="tiny">${money(l.p.price)} · ${leadText(l.p.lead)}</div></div>
     <div class="qty"><button type="button" data-dec="${esc(l.p.id)}" aria-label="أقل">−</button><span>${l.n}</span><button type="button" data-inc="${esc(l.p.id)}" aria-label="أكتر">+</button></div></div>`).join("")
     : `<p class="empty">السلة فاضية. ابدئي بروتين جاهز أو منتج.</p>`;
   $("#sumBox").hidden = !t.lines.length; $("#sendBtn").disabled = !t.lines.length;
@@ -698,7 +698,7 @@ function renderCart(){
 }
 function openSheet(id){
   const p=byId(id); if(!p) return;
-  $("#shBody").innerHTML = `<div class="hd"><div class="pic">${pic(p)}</div><div>${p.tag?`<span class="chip">${esc(p.tag)}</span>`:""}<h3 id="shTitle">${esc(p.name)}</h3>
+  $("#shBody").innerHTML = `<div class="hd"><div class="pic">${pic(p)}</div><div>${p.tag?`<span class="chip">${esc(p.tag)}</span>`:""}<h3 id="shTitle" dir="auto">${esc(p.name)}</h3>
     <div class="price"><b>${money(p.price)}</b>${p.old>p.price?`<s>${money(p.old)}</s>`:""}</div><span class="lead">${leadText(p.lead)}</span></div></div>
     ${p.note?`<p class="dr" style="margin-top:14px;font-size:15px"><b>رأي د. ريهام:</b> ${esc(p.note)}</p>`:""}
     <dl>${p.forWho?`<div><dt>✓ مناسب لمين</dt><dd>${esc(p.forWho)}</dd></div>`:""}
