@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة تحكم Dr. Reham</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#FBF6F2;--card:#fff;--ink:#3E2724;--mute:#7E6863;--blush2:#F6E4DF;--gold:#C9A66B;--golddk:#9C7A3F;--brown:#7A4B47;--line:#EADBD5;--wa:#1F8A4C}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+.wrap{width:min(760px,100%);margin:auto;padding:16px}
+h1{color:var(--brown);font-size:24px;margin:8px 0}h2{color:var(--brown);font-size:19px;margin:22px 0 8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:10px}
+.f{width:100%;min-height:48px;border-radius:12px;border:1px solid var(--line);background:#fff;padding:8px 12px;font-size:16px;margin:4px 0 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 16px;border-radius:12px;border:0;font:700 15px inherit;font-family:inherit;text-decoration:none;cursor:pointer}
+.b1{background:var(--ink);color:#fff}.b2{background:#fff;color:var(--brown);border:1.5px solid var(--gold)}.bw{background:var(--wa);color:#fff}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stats b{display:block;font-size:26px;color:var(--brown)}
+.who{display:flex;align-items:center;gap:8px;border-top:1px dashed var(--line);padding:8px 0}.who span{flex:1}
+.tag{font-size:13px;font-weight:700;border-radius:10px;padding:1px 9px}.ok{background:#E3F3E8;color:#1F6B3A}.no{background:var(--blush2);color:var(--brown)}
+.tiny{color:var(--mute);font-size:14px}.err{color:#C0392B;font-weight:500}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>لوحة تحكم Dr. Reham</h1>
+  <div id="app"></div>
+</div>
+<script>
+{
+const DB={url:"https://xnnkwcmfbthmhcbedpnt.supabase.co",key:"sb_publishable_N8HH9keZN8Al1KutET5ydQ_L8Su0CFq"};
+const SHEET="1sD4AOZBEn8FyLtBgSimbG_21Vf7r3cGWjQT4zNBweew";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const normPhone=p=>String(p??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"").replace(/^0020(?=1)/,"0").replace(/^20(?=1)/,"0").replace(/^1/,"01");
+let TOKEN=null,ME=null,DATA=null,PROD={};
+try{TOKEN=localStorage.getItem("drreham-token")}catch(e){}
+async function rpc(fn,args){const r=await fetch(DB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":DB.key,"Content-Type":"application/json"},body:JSON.stringify(args||{})});if(!r.ok)throw new Error("net");const t=await r.text();return t?JSON.parse(t):null}
+function parseCSV(txt){const rows=[];let r=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c=='"'&&txt[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
+async function loadProducts(){
+  try{const t=await (await fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("المنتجات"),{cache:"no-store"})).text();
+    parseCSV(t.replace(/^﻿/,"")).slice(1).forEach(r=>{if(r[0])PROD[r[0].trim()]={name:r[1],avail:String(r[8]||"").trim()}})}catch(e){}
+}
+const pname=c=>PROD[c]?PROD[c].name:c;
+const back=c=>PROD[c]&&!["لا","خلصان","مخفي","no","0","false"].includes(PROD[c].avail.toLowerCase());
+function loginView(err){
+  $("#app").innerHTML=`<div class="card"><p class="tiny">ادخلي برقم الموبايل والرقم السري بتوع حساب الإدارة على الموقع.</p>
+  <input class="f" id="ph" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"><input class="f" id="pin" type="password" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••">
+  <p class="err">${esc(err||"")}</p><button class="btn b1" id="go">دخول</button></div>`;
+}
+const waMsg=(name,code)=>`أهلاً ${name} 🌸\nالمنتج اللي طلبتي نبلغك بيه رجع متوفر في Dr. Reham:\n${pname(code)}\nتحبي نحجزهولك؟`;
+const waLink=(phone,msg)=>"https://wa.me/2"+phone+"?text="+encodeURIComponent(msg);
+function view(){
+  const d=DATA;
+  $("#app").innerHTML=`<div class="stats"><div><b>${d.customers}</b>عميلة مسجلة</div><div><b>${d.new_7d}</b>جديد في 7 أيام</div><div><b>${d.orders_30d}</b>طلب في 30 يوم</div></div>
+  <h2>🔔 مستنيين منتجات ترجع (${d.requests.reduce((s,r)=>s+r.n,0)})</h2>
+  ${d.requests.length?d.requests.map(r=>`<div class="card"><b>${esc(pname(r.code))}</b> <span class="tiny">(${esc(r.code)})</span>
+    <span class="tag ${back(r.code)?"ok":"no"}">${back(r.code)?"رجع متوفر، بلغيهم":"لسه خلصان، وفّريه"}</span>
+    <p class="tiny" style="margin:4px 0">${r.n} ${r.n==1?"عميلة مستنية":"عميلات مستنيين"}</p>
+    ${r.waiting.map(w=>`<div class="who"><span>${esc(w.name)} · <span dir="ltr">${esc(w.phone)}</span><br><span class="tiny">${new Date(w.at).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}</span></span>${back(r.code)?`<a class="btn bw" target="_blank" rel="noopener" href="${esc(waLink(w.phone,waMsg(w.name,r.code)))}">واتساب</a>`:""}</div>`).join("")}
+    ${back(r.code)?`<button class="btn b2" data-done="${esc(r.code)}">بلغتهم كلهم ✓</button>`:""}</div>`).join(""):`<p class="tiny">مفيش طلبات دلوقتي.</p>`}
+  <h2>❤ أكتر منتجات في المفضلة</h2>
+  <div class="card">${d.top_wishlist.length?d.top_wishlist.map(w=>`<div class="who"><span>${esc(pname(w.code))}</span><b>${w.n}</b></div>`).join(""):`<p class="tiny">لسه مفيش.</p>`}</div>
+  <h2>عميلة نسيت الرقم السري</h2>
+  <div class="card"><p class="tiny">اكتبي رقمها، وبعدها هي تسجّل تاني بنفس الرقم وتختار رقم سري جديد. المفضلة وطلباتها بتفضل زي ما هي.</p>
+  <input class="f" id="rph" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"><button class="btn b2" id="reset">إلغاء الرقم السري القديم</button> <span id="rmsg" class="tiny"></span></div>
+  <p class="tiny" style="margin-top:20px"><a href="./">الرجوع للموقع</a> · <button class="btn b2" id="out" style="min-height:36px">خروج</button></p>`;
+}
+async function load(){
+  if(!TOKEN){loginView();return}
+  const r=await rpc("store_admin_overview",{p_token:TOKEN}).catch(()=>null);
+  if(!r||r.error){loginView(r&&r.error==="auth"?"الحساب ده مش حساب إدارة، أو محتاجة تدخلي تاني.":"حصلت مشكلة في الاتصال.");return}
+  DATA=r;view();
+}
+document.addEventListener("click",async e=>{
+  const b=e.target.closest("button");if(!b)return;
+  if(b.id==="go"){const r=await rpc("store_login",{p_phone:normPhone($("#ph").value),p_pin:$("#pin").value.trim()}).catch(()=>null);
+    if(!r||r.error){loginView({wrong_pin:"الرقم السري غلط",no_account:"الرقم مش متسجل",locked:"محاولات كتير، استني ربع ساعة"}[r&&r.error]||"حصلت مشكلة");return}
+    TOKEN=r.token;try{localStorage.setItem("drreham-token",TOKEN)}catch(e){}load()}
+  else if(b.dataset.done){const r=await rpc("store_admin_mark_notified",{p_token:TOKEN,p_code:b.dataset.done}).catch(()=>null);if(r&&!r.error)load()}
+  else if(b.id==="reset"){const ph=normPhone($("#rph").value);const r=await rpc("store_admin_reset_pin",{p_token:TOKEN,p_phone:ph}).catch(()=>null);$("#rmsg").textContent=r&&r.done?"تم، تقدر تسجّل تاني بنفس الرقم":"الرقم ده مش لاقيينه"}
+  else if(b.id==="out"){await rpc("store_logout",{p_token:TOKEN}).catch(()=>{});TOKEN=null;try{localStorage.removeItem("drreham-token")}catch(e){}loginView()}
+});
+loadProducts().then(load);
+}
+</script>
+</body>
+</html>
