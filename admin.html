@@ -57,7 +57,7 @@ function view(){
   ${d.requests.length?d.requests.map(r=>`<div class="card"><b>${esc(pname(r.code))}</b> <span class="tiny">(${esc(r.code)})</span>
     <span class="tag ${back(r.code)?"ok":"no"}">${back(r.code)?"رجع متوفر، بلغيهم":"لسه خلصان، وفّريه"}</span>
     <p class="tiny" style="margin:4px 0">${r.n} ${r.n==1?"عميلة مستنية":"عميلات مستنيين"}</p>
-    ${r.waiting.map(w=>`<div class="who"><span>${esc(w.name)} · <span dir="ltr">${esc(w.phone)}</span><br><span class="tiny">${new Date(w.at).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}</span></span>${back(r.code)?`<a class="btn bw" target="_blank" rel="noopener" href="${esc(waLink(w.phone,waMsg(w.name,r.code)))}">واتساب</a>`:""}</div>`).join("")}
+    ${r.waiting.map(w=>`<div class="who"><span>${esc(w.name)} · <span dir="ltr">${esc(w.phone)}</span>${w.guest?` <span class="tag no">من غير حساب</span>`:""}<br><span class="tiny">${new Date(w.at).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}</span></span>${back(r.code)?`<a class="btn bw" target="_blank" rel="noopener" href="${esc(waLink(w.phone,waMsg(w.name,r.code)))}">واتساب</a>`:""}</div>`).join("")}
     ${back(r.code)?`<button class="btn b2" data-done="${esc(r.code)}">بلغتهم كلهم ✓</button>`:""}</div>`).join(""):`<p class="tiny">مفيش طلبات دلوقتي.</p>`}
   <h2>❤ أكتر منتجات في المفضلة</h2>
   <div class="card">${d.top_wishlist.length?d.top_wishlist.map(w=>`<div class="who"><span>${esc(pname(w.code))}</span><b>${w.n}</b></div>`).join(""):`<p class="tiny">لسه مفيش.</p>`}</div>

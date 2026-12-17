@@ -685,7 +685,7 @@ function renderRoutines(){
     <button class="btn b1" data-add="${esc(r.id)}">أضيفي الروتين كامل للسلة</button></article>`}).join("");
 }
 function render(){
-  const cats = ["الكل",...(ME?[FAVS]:[]),OFFERS,...new Set(products.map(p=>p.cat))];
+  const cats = ["الكل",...(ME||FAV.size?[FAVS]:[]),OFFERS,...new Set(products.map(p=>p.cat))];
   $("#pills").innerHTML = cats.map(c=>`<button aria-pressed="${c===cat}" data-cat="${esc(c)}">${esc(c)}</button>`).join("");
   const q = query.trim().toLowerCase();
   const list = products.filter(p => (cat==="الكل" || (cat===FAVS ? FAV.has(p.id) : cat===OFFERS ? p.old>p.price&&!p.out : p.cat===cat)) && (!q || [p.name,p.cat,p.tag,p.forWho,p.note].join(" ").toLowerCase().includes(q)));
@@ -864,10 +864,10 @@ document.addEventListener("click", e=>{
   else if(b.dataset.add){addToCart(b.dataset.add);if("closeafter" in b.dataset)closeTop()}
   else if(b.dataset.inc){cart[b.dataset.inc]++;save();render()}
   else if(b.dataset.dec){if(--cart[b.dataset.dec]<=0)delete cart[b.dataset.dec];save();render()}
-  else if(b.id==="openCart"||b.id==="cbOpen"){if(ME){if(!$("#name").value)$("#name").value=ME.name;if(!$("#phone").value)$("#phone").value=ME.phone}open("#drawer");$("#cartTitle").focus()}
+  else if(b.id==="openCart"||b.id==="cbOpen"){const pf=ME||GUEST;if(pf){if(!$("#name").value)$("#name").value=pf.name||"";if(!$("#phone").value)$("#phone").value=pf.phone||""}open("#drawer");$("#cartTitle").focus()}
   else if(b.dataset.fav){toggleFav(b.dataset.fav)}
   else if(b.dataset.notify){toggleNotify(b.dataset.notify)}
-  else if(b.id==="openAcct"){PENDING=null;AC.why="";openAcct()}
+  else if(b.id==="openAcct"){PENDING=null;AC.why="";if(!ME)AC.mode="reg";openAcct()}
   else if("wizard" in b.dataset){if($("#sheet").classList.contains("open"))closeTop();if(!W||wSteps()[W.i].k==="done")wReset();open("#wizard");wRender();$("#wBody").focus()}
   else if(b.id==="menu"){const o=$("#nav").classList.toggle("open");b.setAttribute("aria-expanded",o)}
   else if(b.id==="pvCopy"){navigator.clipboard.writeText($("#pvMsg").textContent).then(()=>b.textContent="اتنسخت",()=>b.textContent="انسخيها يدوي")}
@@ -952,7 +952,10 @@ async function loadSheet(){
 /* ===== حساب العميلة: تسجيل سريع، المفضلة، بلغيني لما يرجع، ترشيحات ===== */
 const FAVS = "❤ المفضلة";
 let ME = null, TOKEN = null, PENDING = null, AC = {mode:"reg", err:"", busy:false};
-let FAV = new Set(), REQ = new Set();
+const LS=(k,v)=>{try{if(v===undefined)return JSON.parse(localStorage.getItem(k)||"null");if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,JSON.stringify(v))}catch(e){return null}};
+/* للزوار من غير حساب: المفضلة وطلبات الإشعار بتتحفظ على الموبايل */
+let LFAV=new Set(LS("drreham-favs")||[]), LREQ=new Set(LS("drreham-reqs")||[]), LVIEWS=LS("drreham-views")||{}, GUEST=LS("drreham-guest");
+let FAV = new Set(LFAV), REQ = new Set(LREQ);
 try{TOKEN = localStorage.getItem("drreham-token")}catch(e){}
 const saveTok = t => {TOKEN=t;try{t?localStorage.setItem("drreham-token",t):localStorage.removeItem("drreham-token")}catch(e){}};
 async function rpc(fn,args){
@@ -963,8 +966,8 @@ async function rpc(fn,args){
 }
 function setMe(me){
   ME = me||null;
-  FAV = new Set(ME?ME.wishlist:[]); REQ = new Set(ME?ME.requests:[]);
-  if(!ME && cat===FAVS) cat="الكل";
+  FAV = new Set(ME?ME.wishlist:LFAV); REQ = new Set(ME?ME.requests:LREQ);
+  if(!ME && !FAV.size && cat===FAVS) cat="الكل";
   render();
 }
 async function acctBoot(){
@@ -983,18 +986,31 @@ const addBtn = p => p.out
 
 function needAcct(action,why){PENDING=action;AC.mode="reg";AC.err="";AC.why=why;openAcct()}
 async function toggleFav(id){
-  if(!ME){needAcct({t:"fav",id},"سجّلي في ثواني عشان المنتج يتحفظ في المفضلة وتلاقيه في أي وقت.");return}
+  if(!ME){
+    const on=!LFAV.has(id); on?LFAV.add(id):LFAV.delete(id); LS("drreham-favs",[...LFAV]); FAV=new Set(LFAV); render(); refreshOpen();
+    if(on&&!LS("drreham-favtip")){LS("drreham-favtip",1);toast("♥ اتحفظت على الموبايل ده. سجّلي لو عايزة تلاقيها من أي موبايل")}else toast(on?"♥ اتحفظ في المفضلة":"اتشال من المفضلة");
+    return}
   const was=FAV.has(id); was?FAV.delete(id):FAV.add(id); render(); refreshOpen();
   try{const r=await rpc("store_wishlist_toggle",{p_token:TOKEN,p_code:id});
     if(r&&r.error){throw 0} toast(r.on?"♥ اتحفظ في المفضلة":"اتشال من المفضلة")}
   catch(e){was?FAV.add(id):FAV.delete(id);render();refreshOpen();toast("معرفناش نحفظ دلوقتي، جربي تاني")}
 }
 async function toggleNotify(id){
-  if(!ME){needAcct({t:"notify",id},"سجّلي في ثواني، وأول ما المنتج يرجع هنكلمك على واتساب.");return}
+  if(!ME){
+    if(LREQ.has(id)){toast("طلبك متسجل، هنكلمك على واتساب أول ما يرجع");return}
+    if(GUEST&&GUEST.name&&GUEST.phone){guestNotify(id,GUEST.name,GUEST.phone);return}
+    PENDING={t:"notify",id};AC.mode="guest";AC.err="";AC.why="اكتبي اسمك ورقمك، وأول ما المنتج يرجع هنكلمك على واتساب. مش لازم تسجيل.";openAcct();return}
   const on=!REQ.has(id); on?REQ.add(id):REQ.delete(id); render(); refreshOpen();
   try{const r=await rpc("store_stock_request",{p_token:TOKEN,p_code:id,p_on:on}); if(r&&r.error)throw 0;
     toast(on?"تمام، هنكلمك على واتساب أول ما يرجع 🔔":"اتلغى طلب الإشعار")}
   catch(e){on?REQ.delete(id):REQ.add(id);render();refreshOpen();toast("معرفناش نسجل الطلب دلوقتي، جربي تاني")}
+}
+async function guestNotify(id,name,phone){
+  try{const r=await rpc("store_guest_stock_request",{p_name:name,p_phone:phone,p_code:id});
+    if(!r||r.error) return r&&r.error;
+    LREQ.add(id);LS("drreham-reqs",[...LREQ]);GUEST={name,phone};LS("drreham-guest",GUEST);REQ=new Set(LREQ);render();refreshOpen();
+    toast("تمام، هنكلمك على واتساب أول ما يرجع 🔔");return null}
+  catch(e){toast("معرفناش نسجل الطلب دلوقتي، جربي تاني");return "net"}
 }
 function refreshOpen(){
   if($("#sheet").classList.contains("open")){const b=$("#shFoot [data-fav]");const p=b&&byId(b.dataset.fav);if(p)sheetFoot(p)}
@@ -1004,7 +1020,7 @@ function sheetFoot(p){
   $("#shFoot").innerHTML = (p.out ? `<button class="btn b2" style="flex:1" data-notify="${esc(p.id)}">${REQ.has(p.id)?"هنبلغك أول ما يرجع ✓ (دوسي للإلغاء)":"خلصان حالياً · بلغيني لما يرجع 🔔"}</button>`
     : `<button class="btn b1" style="flex:1" data-add="${esc(p.id)}" data-closeafter>أضيفي للسلة · ${money(p.price)}</button>`) + favBtn(p.id,true);
 }
-function logView(id){if(TOKEN&&ME)rpc("store_log_view",{p_token:TOKEN,p_code:id}).then(()=>{const v=(ME.views||[]).find(x=>x.code===id);v?v.n++:(ME.views=ME.views||[]).push({code:id,n:1,at:new Date().toISOString()})}).catch(()=>{})}
+function logView(id){if(!ME){LVIEWS[id]=(LVIEWS[id]||0)+1;const k=Object.keys(LVIEWS);if(k.length>120)delete LVIEWS[k[0]];LS("drreham-views",LVIEWS);return}if(TOKEN&&ME)rpc("store_log_view",{p_token:TOKEN,p_code:id}).then(()=>{const v=(ME.views||[]).find(x=>x.code===id);v?v.n++:(ME.views=ME.views||[]).push({code:id,n:1,at:new Date().toISOString()})}).catch(()=>{})}
 function logOrder(t){
   if(!TOKEN||!ME) return;
   const items=[];
@@ -1025,13 +1041,14 @@ const SKIN_KW={"دهنية":["سيبيو","كلير","مطف","نياسينام�
 const CON_KW={"حبوب":["أزيليك","سيبيو","جليكوليك","كلير","azelaic","sebio","glycolic","acne","clear"],"مسام واسعة ولمعة":["نياسيناميد","مطف","سيبيو","niacinamide","matt","sebio","sebum"],"بقع وتصبغات":["تفتيح","وايت","فيتامين سي","ترانيكساميك","لايتنينج","جلو","white","lighten","vitamin c","vit c","glow","bright","tranex"],"جفاف وتقشير":["سيكا","يوريا","هيالورونيك","إيموليانت","cica","urea","hyalur","emollient"],"هالات سودا":["كريم عين","كافيين","eye","caffeine"],"احمرار وحساسية":["سيكا","ريبير","cica","repair"],"تساقط":["سيروم شعر","hair serum","hair fall","hairfall"],"قشرة":["قشرة","dandruff"],"شعر جاف ومتقصف":["ماسك","بلسم","سيروم شعر","mask","conditioner","hair serum"],"ترطيب للجفاف":["يوريا","لوشن","urea","lotion"],"تشققات الكعب":["قدم","foot"],"مزيل عرق":["رول أون","roll"]};
 const brandOf = p => String(p.name).trim().split(/\s+/)[0];
 function recommend(max=8){
-  if(!ME) return [];
+  const P = ME || {orders:[],views:Object.entries(LVIEWS).map(([code,n])=>({code,n})),skin_type:null,concerns:[]};
+  if(!ME && !FAV.size && !REQ.size && !P.views.some(v=>v.n>=2)) return [];
   const DAY=864e5, now=Date.now(), last={}, orderedTags=new Set(), brands=new Set();
-  (ME.orders||[]).forEach(o=>(o.items||[]).forEach(i=>{const t=Date.parse(o.at);if(!last[i.code]||t>last[i.code])last[i.code]=t;const p=byId(i.code);if(p){orderedTags.add(p.tag);brands.add(brandOf(p))}}));
+  (P.orders||[]).forEach(o=>(o.items||[]).forEach(i=>{const t=Date.parse(o.at);if(!last[i.code]||t>last[i.code])last[i.code]=t;const p=byId(i.code);if(p){orderedTags.add(p.tag);brands.add(brandOf(p))}}));
   FAV.forEach(id=>{const p=byId(id);if(p)brands.add(brandOf(p))});
-  const views={};(ME.views||[]).forEach(v=>views[v.code]=v.n);
-  const kw=[];if(ME.skin_type&&SKIN_KW[ME.skin_type])kw.push(...SKIN_KW[ME.skin_type].map(k=>[k,"مناسب للبشرة ال"+ME.skin_type]));
-  (ME.concerns||[]).forEach(c=>(CON_KW[c]||[]).forEach(k=>kw.push([k,"عشان "+c])));
+  const views={};(P.views||[]).forEach(v=>views[v.code]=v.n);
+  const kw=[];if(P.skin_type&&SKIN_KW[P.skin_type])kw.push(...SKIN_KW[P.skin_type].map(k=>[k,"مناسب للبشرة ال"+P.skin_type]));
+  (P.concerns||[]).forEach(c=>(CON_KW[c]||[]).forEach(k=>kw.push([k,"عشان "+c])));
   const out=[];
   products.forEach(p=>{
     if(p.out||cart[p.id]) return;
@@ -1061,7 +1078,16 @@ function openAcct(){if(ME)AC.mode="me";else if(AC.mode==="me")AC.mode="reg";acRe
 const miniRow = (p,btns) => `<div class="it">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:bottle(p.cat)}<div><b>${esc(p.name)}</b><br><span class="tiny">${p.out?"خلصان حالياً":money(p.price)}</span></div>${btns}</div>`;
 function acRender(){
   const b=$("#acBody"), f=$("#acFoot"); let h="", ft="";
-  if(AC.mode!=="me"){
+  if(AC.mode==="guest"){
+    $("#acT").textContent="بلغيني لما يرجع";
+    h=`<p class="hint" style="color:var(--brown);font-weight:700">${esc(AC.why||"")}</p>
+      <label for="acName">الاسم</label><input class="f" id="acName" autocomplete="name" placeholder="اسمك" value="${esc(GUEST&&GUEST.name||"")}">
+      <label for="acPhone">رقم الموبايل (واتساب)</label><input class="f" id="acPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" value="${esc(GUEST&&GUEST.phone||"")}">
+      <p class="tiny">رقمك بيوصل لـ د. ريهام بس، عشان تبلغك لما المنتج يرجع.</p>
+      <div class="err" id="acErr">${esc(AC.err||"")}</div>
+      <button class="sw" data-ac="reg">أو اعملي حساب عشان تلاقي المفضلة وطلباتك من أي موبايل</button>`;
+    ft=`<button class="btn b1" id="acGo" ${AC.busy?"disabled":""}>${AC.busy?"لحظة...":"بلغيني 🔔"}</button>`;
+  } else if(AC.mode!=="me"){
     const reg=AC.mode==="reg";
     $("#acT").textContent = reg?"حساب جديد في ثواني":"ادخلي لحسابك";
     h=`${AC.why?`<p class="hint" style="color:var(--brown);font-weight:700">${esc(AC.why)}</p>`:""}
@@ -1071,7 +1097,8 @@ function acRender(){
       <label for="acPin">${reg?"اختاري رقم سري (4 أرقام)":"الرقم السري"}</label><input class="f" id="acPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${reg?"new-password":"current-password"}" dir="ltr" placeholder="••••">
       <p class="tiny">${reg?"الرقم السري ده عشان تفتحي حسابك من أي موبايل تاني. بياناتك بتوصل لـ د. ريهام بس.":"نسيتي الرقم السري؟ ابعتي لنا على واتساب وهنساعدك."}</p>
       <div class="err" id="acErr">${esc(AC.err||"")}</div>
-      <button class="sw" data-ac="${reg?"login":"reg"}">${reg?"عندك حساب؟ ادخلي من هنا":"أول مرة؟ اعملي حساب جديد"}</button>`;
+      <button class="sw" data-ac="${reg?"login":"reg"}">${reg?"عندك حساب؟ ادخلي من هنا":"أول مرة؟ اعملي حساب جديد"}</button>
+      ${PENDING&&PENDING.t==="notify"?`<br><button class="sw" data-ac="guest">كمّلي من غير تسجيل</button>`:`<p class="tiny">مش لازم تسجّلي عشان تطلبي أو تحفظي المفضلة. التسجيل بس عشان تلاقي حاجتك من أي موبايل.</p>`}`;
     ft=`<button class="btn b1" id="acGo" ${AC.busy?"disabled":""}>${AC.busy?"لحظة...":reg?"سجّلي ✓":"ادخلي ✓"}</button>`;
   } else {
     $("#acT").textContent = "أهلاً "+ME.name.split(" ")[0]+" 🌸";
@@ -1087,6 +1114,16 @@ function acRender(){
   b.innerHTML=h; f.innerHTML=ft;
 }
 async function acSubmit(){
+  if(AC.mode==="guest"){
+    const name=$("#acName").value.trim(), phone=normPhone($("#acPhone").value);
+    AC.err=name.length<2?ERR.bad_name:!phoneOk(phone)?ERR.bad_phone:"";
+    if(AC.err){$("#acErr").textContent=AC.err;return}
+    if(!PENDING||PENDING.t!=="notify"){closeTop();return}
+    $("#acGo").disabled=true;$("#acGo").textContent="لحظة...";
+    const e=await guestNotify(PENDING.id,name,phone);
+    if(e&&e!=="net"){AC.err=ERR[e]||"حصلت مشكلة، جربي تاني";acRender();$("#acName").value=name;$("#acPhone").value=phone;return}
+    if(!e){PENDING=null;AC.why="";closeTop()} else {acRender()}
+    return}
   const reg=AC.mode==="reg", name=reg?$("#acName").value.trim():"", phone=normPhone($("#acPhone").value), pin=String($("#acPin").value).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
   AC.err = reg&&name.length<2?ERR.bad_name:!phoneOk(phone)?ERR.bad_phone:!/^\d{4}$/.test(pin)?ERR.bad_pin:"";
   if(AC.err){$("#acErr").textContent=AC.err;return}
@@ -1095,7 +1132,11 @@ async function acSubmit(){
     const r = reg ? await rpc("store_register",{p_name:name,p_phone:phone,p_pin:pin,p_area:null}) : await rpc("store_login",{p_phone:phone,p_pin:pin});
     AC.busy=false;
     if(!r||r.error){AC.err=ERR[r&&r.error]||"حصلت مشكلة، جربي تاني";if(r&&(r.error==="phone_exists"))AC.mode="login";if(r&&r.error==="no_account")AC.mode="reg";const keep={n:reg?name:"",p:phone};acRender();if($("#acName"))$("#acName").value=keep.n;$("#acPhone").value=keep.p;return}
-    saveTok(r.token); AC.err=""; AC.why=""; setMe(r.me); toast(reg?"أهلاً بيكي، حسابك جاهز 🌸":"أهلاً بيكي تاني 🌸");
+    saveTok(r.token); AC.err=""; AC.why="";
+    const local=[...LFAV].filter(id=>!(r.me.wishlist||[]).includes(id));
+    for(const id of local){try{const t=await rpc("store_wishlist_toggle",{p_token:r.token,p_code:id});if(t&&t.on)r.me.wishlist.unshift(id)}catch(e){}}
+    LFAV=new Set();LS("drreham-favs",null);LREQ=new Set();LS("drreham-reqs",null);
+    setMe(r.me); toast(reg?"أهلاً بيكي، حسابك جاهز 🌸":"أهلاً بيكي تاني 🌸");
     const pend=PENDING; PENDING=null; closeTop();
     if(pend&&pend.t==="fav"&&!FAV.has(pend.id)) toggleFav(pend.id);
     if(pend&&pend.t==="notify"&&!REQ.has(pend.id)) toggleNotify(pend.id);
