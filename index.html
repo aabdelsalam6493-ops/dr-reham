@@ -58,6 +58,22 @@ nav a:hover{background:var(--beige)}
 .show .ph svg{width:84%;margin-top:18px}
 .f2{top:24px;bottom:auto!important;inset-inline-start:auto!important;inset-inline-end:24px}
 .float{position:absolute;bottom:24px;inset-inline-start:24px;z-index:1;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1px solid rgba(201,166,107,.6);color:var(--brown);border-radius:20px;padding:5px 14px;font-size:13px;font-weight:700;line-height:1.5}
+/* routine of the day (hero) */
+.dr0{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;gap:10px;padding:26px 24px 22px}
+.dr0 .hd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.dr0 .hd b{font-size:17px;color:var(--brown)}.dr0 .hd span{font-size:12px;font-weight:700;color:var(--golddk);background:rgba(255,255,255,.8);border:1px solid rgba(201,166,107,.6);border-radius:14px;padding:2px 10px;white-space:nowrap}
+.dr0 .its{flex:1;min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dr0 .it{min-width:0;display:flex;flex-direction:column;gap:4px;background:#fff;border:1px solid var(--line);border-radius:16px;padding:8px;cursor:pointer;text-align:center;font:inherit;color:var(--ink)}
+.dr0 .it .im{flex:1;min-height:0;display:grid;place-items:center;position:relative}
+.dr0 .it img{width:100%;height:100%;object-fit:contain;display:block}
+.dr0 .it i{position:absolute;top:0;inset-inline-start:0;width:22px;height:22px;border-radius:50%;background:var(--brown);color:#fff;font:700 12px/22px sans-serif;font-style:normal}
+.dr0 .it small{font-size:11px;font-weight:700;color:var(--golddk)}
+.dr0 .it em{font-style:normal;font-size:12px;line-height:1.35;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.dr0 .ft{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.dr0 .ft b{font:700 20px "Playfair Display",serif;color:var(--brown)}.dr0 .ft s{font-size:13px;color:var(--mute);margin-inline-start:6px}
+.dr0 .ft .btn{min-height:42px;padding:0 16px;font-size:14px;white-space:nowrap}
+.show.hasdr .float,.show.hasdr .ph{display:none}
+@media(max-width:700px){.show.hasdr{aspect-ratio:auto;min-height:360px}.dr0{position:relative;min-height:360px;padding:22px 18px 18px}.dr0 .its{min-height:200px}}
 /* routines */
 .rgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .rt{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:10px;position:relative;box-shadow:var(--sh)}
@@ -867,6 +883,7 @@ document.addEventListener("click", e=>{
   if(b.dataset.cat!==undefined){cat=b.dataset.cat;render();$("#count").scrollIntoView({block:"nearest"})}
   else if(b.dataset.open){openSheet(b.dataset.open)}
   else if(b.dataset.add){addToCart(b.dataset.add);if("closeafter" in b.dataset)closeTop()}
+  else if(b.dataset.addmany){const ids=b.dataset.addmany.split(",").filter(id=>{const p=byId(id);return p&&!p.out});ids.forEach(id=>cart[id]=(cart[id]||0)+1);save();render();toast(ids.length?"✓ الروتين اتضاف للسلة ("+ids.length+" منتجات)":"المنتجات دي مش متوفرة دلوقتي")}
   else if(b.dataset.inc){cart[b.dataset.inc]++;save();render()}
   else if(b.dataset.dec){if(--cart[b.dataset.dec]<=0)delete cart[b.dataset.dec];save();render()}
   else if(b.id==="openCart"||b.id==="cbOpen"){const pf=ME||GUEST;if(pf){if(!$("#name").value)$("#name").value=pf.name||"";if(!$("#phone").value)$("#phone").value=pf.phone||""}open("#drawer");$("#cartTitle").focus()}
@@ -1161,11 +1178,41 @@ $("#acct").addEventListener("click",async e=>{
 });
 $("#acct").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input"))acSubmit()});
 
+/* روتين النهارده: بيتغير لوحده كل يوم من المنتجات الموجودة */
+const DAILY_THEMES=[
+ {t:"للبشرة الدهنية",k:/sebum|sebo|sebio|oil|matt|clear|acne|salicyl|niacinamide/i,steps:[["غسول"],["سيروم","تونر"],["واقي شمس"]]},
+ {t:"للنضارة والتفتيح",k:/bright|white|vitamin c|glow|lighten|radian|tranex/i,steps:[["غسول"],["سيروم","تفتيح"],["واقي شمس"]]},
+ {t:"للترطيب",k:/hydra|hyalu|moist|repair|cica|ceramide|urea|dry/i,steps:[["غسول"],["مرطب"],["واقي شمس"]]},
+ {t:"للشعر",k:/./,steps:[["شامبو"],["بلسم"],["ماسك شعر","سيروم شعر"]]}
+];
+function dailyRoutine(){
+  const d=new Date(Date.now()+2*3600e3);const day=Math.floor(d.getTime()/864e5);
+  let seed=day*2654435761>>>0;const rnd=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296};
+  for(let k=0;k<DAILY_THEMES.length;k++){
+    const th=DAILY_THEMES[(day+k)%DAILY_THEMES.length];const used=new Set();const items=[];
+    for(const tags of th.steps){
+      let c=products.filter(p=>!p.out&&p.img&&tags.includes(p.tag)&&!used.has(p.id));
+      const good=c.filter(p=>th.k.test(p.name));if(good.length)c=good;
+      if(!c.length)break;const p=c[Math.floor(rnd()*c.length)];used.add(p.id);items.push(p);
+    }
+    if(items.length===th.steps.length)return {t:th.t,items};
+  }
+  return null;
+}
+function renderDaily(){
+  const box=$("#heroShow");if(!box)return;const old=box.querySelector(".dr0");if(old)old.remove();
+  const r=dailyRoutine();box.classList.toggle("hasdr",!!r);if(!r)return;
+  const tot=r.items.reduce((a,p)=>a+p.price,0),was=r.items.reduce((a,p)=>a+Math.max(+p.old||0,p.price),0);
+  box.insertAdjacentHTML("beforeend",`<div class="dr0"><div class="hd"><b>روتين النهارده ✨</b><span>${esc(r.t)}</span></div>
+  <div class="its">${r.items.map((p,i)=>`<button class="it" data-open="${esc(p.id)}" aria-label="تفاصيل ${esc(p.name)}"><div class="im"><img src="${esc(p.img)}" alt=""><i>${i+1}</i></div><small>${esc(p.tag)}</small><em dir="auto">${esc(p.name)}</em></button>`).join("")}</div>
+  <div class="ft"><div><b>${money(tot)}</b>${was>tot?`<s>${money(was)}</s>`:""}</div><button class="btn b1" data-addmany="${esc(r.items.map(p=>p.id).join(","))}">أضيفي الروتين للسلة</button></div></div>`);
+}
 function paint(){
   applyConfig();
   const r0=ROUTINES.find(r=>rItems(r).length);$("#heroFloat").textContent=r0?r0.name.replace(" الاقتصادي","")+" · "+money(r0.price):"";$("#heroFloat").hidden=!r0;
   $("#areaList").innerHTML = CONFIG.areas.map(a=>`<li>${esc(a)}</li>`).join("");
   renderRoutines();
+  renderDaily();
   if(SHOW_REVIEWS){renderReviews();$("#reviews").hidden=false}else{$("#reviews").hidden=true}
   render();
 }
