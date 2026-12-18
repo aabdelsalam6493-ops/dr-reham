@@ -247,6 +247,11 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
 @media(max-width:900px){nav{display:none;position:absolute;top:64px;inset-inline:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}nav.open{display:flex}.menu{display:block;margin-inline-start:auto}.how{grid-template-columns:repeat(2,minmax(0,1fr))}.rgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.hero .wrap,.cgrid,.agrid,.dgrid,.cband,.perks{grid-template-columns:1fr}.cbtn .btn{flex:1 1 140px;white-space:nowrap;padding:0 14px}.hero{padding-bottom:28px}.show{aspect-ratio:4/3.4}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.agrid svg{max-width:200px}.card h3{font-size:15px}.dr{font-size:12px}.hero h1{font-size:34px}}
 @media(max-width:560px){.wz{height:100%;border-radius:0}}
+/* mobile header: menu icon in the corner, logo kept inside its space, account+cart together on the other side */
+.logo{min-width:0}.logo>div{min-width:0}.logo small{white-space:nowrap}
+@media(max-width:900px){.top .wrap{gap:8px}.menu{order:-1;margin-inline-start:-8px!important;margin-inline-end:0}.acctbtn{margin-inline-start:auto}}
+@media(max-width:560px){.logo{gap:8px}.logo svg{width:36px;height:36px;flex:none}.logo b{font-size:19px}.logo small{font-size:9px;letter-spacing:1.5px}.acctbtn{padding:0 10px}.cartbtn{padding:0 12px}}
+@media(max-width:420px){#acctLbl{display:none}.acctbtn{padding:0;width:44px}.logo b{font-size:18px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
 
 /* ===== الحساب والمفضلة والإشعارات ===== */
