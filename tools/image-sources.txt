@@ -1,5 +1,7 @@
-P144 https://tdawi.com/media/catalog/product/cache/0daeb07bb1d294c1f281fab47369d56a/B/0/B0BXB2CNQ3_sq0.jpg
-P145 https://cdn.chefaa.com/public/uploads/products/vacation-whitening-cream-60ml-7afm-01673374262.png
-P147 https://cdn.chefaa.com/public/uploads/products/kolagra-skin-serum-vitamin-c-01739973832.png
-P149 https://sourcebeauty.com/cdn/shop/files/SKINOVA-Image-Hyalo-Cica-Serum-30ml-Source-Beauty-Egypt.png?v=1771239747
-P150 https://sourcebeauty.com/cdn/shop/files/SKINOVA-Image-Whitening-Roll-On-Deodrant-60ml-CottonCandy-Source-Beauty-Egypt.png?v=1771239350
+C073a https://www.bloompharmacy.com/cdn/shop/files/shaan-lip-balm-5gm-532833.jpg?v=1733744341
+C073b https://sourcebeauty.com/cdn/shop/files/Parkville-Shaan-Nourishing-lip-Balm-Cocoa-Butter-Source-Beauty-Egypt_3ef1e4e9-62dd-41c9-8323-0bfcad0575fb.png?v=1770021520
+C057a https://sourcebeauty.com/cdn/shop/files/Bobai-2-Piece-HydroCare-Gel-Lab-Protection-50-60ml-_1_1_-Source-Beauty-Egypt_a5b44d45-9b88-4d41-b182-1c2bc7a6d858.png?v=1759409064
+C152a https://drdawoodstore.com/cdn/shop/files/WhatsAppImage2026-09-08at2.19.10PM.webp?v=1790630778
+C155a https://drdawoodstore.com/cdn/shop/files/daky-whitening-cream-for-sensitive-zone-50-ml_632310f6-0c7f-4c9b-ac10-dd1e8c3f6e15.webp?v=1785295123
+C148a https://drdawoodstore.com/cdn/shop/files/A4D6E3D6-0DD4-4791-93F3-04631047757C.webp?v=1785296905
+C151a https://sourcebeauty.com/cdn/shop/files/IGEApharma-Caffeine-Eye-Serum-Source-Beauty-Egypt_a38f0f6e-6dfe-46af-bf24-4e3ee7766631.png?v=1765122758
