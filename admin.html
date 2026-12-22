@@ -18,7 +18,8 @@ h1{color:var(--brown);font-size:24px;margin:8px 0}h2{color:var(--brown);font-siz
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.stats div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;text-align:center}.stats b{display:block;font-size:26px;color:var(--brown)}
 .who{display:flex;align-items:center;gap:8px;border-top:1px dashed var(--line);padding:8px 0}.who span{flex:1}
 .tag{font-size:13px;font-weight:700;border-radius:10px;padding:1px 9px}.ok{background:#E3F3E8;color:#1F6B3A}.no{background:var(--blush2);color:var(--brown)}
-.tiny{color:var(--mute);font-size:14px}.err{color:#C0392B;font-weight:500}
+.tiny{color:var(--mute);font-size:14px}
+.ct{width:100%;border-collapse:collapse;font-size:14px}.ct th,.ct td{border-top:1px dashed var(--line);padding:6px 4px;text-align:right}.ct th{color:var(--mute);font-weight:500}.ct td.n{white-space:nowrap;direction:ltr;text-align:left}.lo{color:#C0392B;font-weight:700}.err{color:#C0392B;font-weight:500}
 </style>
 </head>
 <body>
@@ -33,13 +34,13 @@ const SHEET="1sD4AOZBEn8FyLtBgSimbG_21Vf7r3cGWjQT4zNBweew";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const normPhone=p=>String(p??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"").replace(/^0020(?=1)/,"0").replace(/^20(?=1)/,"0").replace(/^1/,"01");
-let TOKEN=null,ME=null,DATA=null,PROD={};
+let TOKEN=null,ME=null,DATA=null,PROD={},COSTS=[];
 try{TOKEN=localStorage.getItem("drreham-token")}catch(e){}
 async function rpc(fn,args){const r=await fetch(DB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":DB.key,"Content-Type":"application/json"},body:JSON.stringify(args||{})});if(!r.ok)throw new Error("net");const t=await r.text();return t?JSON.parse(t):null}
 function parseCSV(txt){const rows=[];let r=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c=='"'&&txt[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 async function loadProducts(){
   try{const t=await (await fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("المنتجات"),{cache:"no-store"})).text();
-    parseCSV(t.replace(/^﻿/,"")).slice(1).forEach(r=>{if(r[0])PROD[r[0].trim()]={name:r[1],avail:String(r[8]||"").trim()}})}catch(e){}
+    parseCSV(t.replace(/^﻿/,"")).slice(1).forEach(r=>{if(r[0])PROD[r[0].trim()]={name:r[1],price:parseFloat(r[4])||0,avail:String(r[8]||"").trim()}})}catch(e){}
 }
 const pname=c=>PROD[c]?PROD[c].name:c;
 const back=c=>PROD[c]&&!["لا","خلصان","مخفي","no","0","false"].includes(PROD[c].avail.toLowerCase());
@@ -50,6 +51,14 @@ function loginView(err){
 }
 const waMsg=(name,code)=>`أهلاً ${name} 🌸\nالمنتج اللي طلبتي نبلغك بيه رجع متوفر في Dr. Reham:\n${pname(code)}\nتحبي نحجزهولك؟`;
 const waLink=(phone,msg)=>"https://wa.me/2"+phone+"?text="+encodeURIComponent(msg);
+function costView(){
+  if(!COSTS.length)return `<div class="card"><p class="tiny">مفيش أسعار تكلفة متسجلة.</p></div>`;
+  const last=COSTS.reduce((m,c)=>c.checked_at>m?c.checked_at:m,"");
+  const rows=COSTS.map(c=>{const sell=PROD[c.code]?PROD[c.code].price:0;const m=sell?sell-c.cost:null;const pct=sell?Math.round(m/sell*100):null;
+    return `<tr><td>${esc(c.code)}</td><td>${esc(pname(c.code))}</td><td class="n">${Number(c.cost).toFixed(2)}</td><td class="n">${sell||"-"}</td><td class="n ${m!==null&&pct<15?"lo":""}">${m===null?"-":m.toFixed(0)+" ("+pct+"%)"}</td></tr>`}).join("");
+  return `<div class="card" style="overflow-x:auto"><p class="tiny">التكلفة = سعر فارما أوفرسيز في السلة، آخر مراجعة ${last?new Date(last).toLocaleDateString("ar-EG",{day:"numeric",month:"long"}):""}. الأحمر = ربح أقل من 15%.</p>
+  <table class="ct"><tr><th>الكود</th><th>المنتج</th><th>التكلفة</th><th>سعر البيع</th><th>الربح</th></tr>${rows}</table></div>`;
+}
 function view(){
   const d=DATA;
   $("#app").innerHTML=`<div class="stats"><div><b>${d.customers}</b>عميلة مسجلة</div><div><b>${d.new_7d}</b>جديد في 7 أيام</div><div><b>${d.orders_30d}</b>طلب في 30 يوم</div></div>
@@ -61,6 +70,8 @@ function view(){
     ${back(r.code)?`<button class="btn b2" data-done="${esc(r.code)}">بلغتهم كلهم ✓</button>`:""}</div>`).join(""):`<p class="tiny">مفيش طلبات دلوقتي.</p>`}
   <h2>❤ أكتر منتجات في المفضلة</h2>
   <div class="card">${d.top_wishlist.length?d.top_wishlist.map(w=>`<div class="who"><span>${esc(pname(w.code))}</span><b>${w.n}</b></div>`).join(""):`<p class="tiny">لسه مفيش.</p>`}</div>
+  <h2>💰 سعر التكلفة (للإدارة بس)</h2>
+  ${costView()}
   <h2>عميلة نسيت الرقم السري</h2>
   <div class="card"><p class="tiny">اكتبي رقمها، وبعدها هي تسجّل تاني بنفس الرقم وتختار رقم سري جديد. المفضلة وطلباتها بتفضل زي ما هي.</p>
   <input class="f" id="rph" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"><button class="btn b2" id="reset">إلغاء الرقم السري القديم</button> <span id="rmsg" class="tiny"></span></div>
@@ -70,6 +81,8 @@ async function load(){
   if(!TOKEN){loginView();return}
   const r=await rpc("store_admin_overview",{p_token:TOKEN}).catch(()=>null);
   if(!r||r.error){loginView(r&&r.error==="auth"?"الحساب ده مش حساب إدارة، أو محتاجة تدخلي تاني.":"حصلت مشكلة في الاتصال.");return}
+  const c=await rpc("store_admin_costs",{p_token:TOKEN}).catch(()=>null);
+  COSTS=c&&c.costs?c.costs:[];
   DATA=r;view();
 }
 document.addEventListener("click",async e=>{
