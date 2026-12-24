@@ -675,7 +675,7 @@ const NONE_FLAG = "ولا حاجة من دول";
 /* ======================= نهاية البيانات ======================= */
 
 const MAX_PROMISE = 48;
-let products = PRODUCTS.slice();
+let products = PRODUCTS.filter(p=>!p.out).concat(PRODUCTS.filter(p=>p.out));
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => n.toLocaleString("en-US")+" "+CONFIG.currency;
@@ -956,7 +956,7 @@ async function loadSheet(){
   const [pr,rt,st,rv] = await Promise.all(["المنتجات","الروتينات","الإعدادات","التقييمات"].map(n=>getTab(n).catch(()=>null)));
   if(pr && pr.length>1){
     const list = pr.slice(1).filter(r=>r[0]&&r[1]&&(YES(r[8])||OUT(r[8]))).map(r=>({out:OUT(r[8]),id:r[0].trim(),name:r[1].trim(),cat:(r[2]||"أخرى").trim(),tag:(r[3]||"").trim(),price:N(r[4]),old:N(r[5]),lead:N(r[6])||24,img:imgUrl(r[7]),note:r[9]||"",forWho:r[10]||"",avoid:r[11]||"",how:r[12]||""}));
-    if(list.length){products=list;$("#sampleNote").hidden=true}
+    if(list.length){products=list.filter(p=>!p.out).concat(list.filter(p=>p.out));$("#sampleNote").hidden=true}
   }
   if(rt && rt.length>1){ROUTINES.length=0;rt.slice(1).filter(r=>r[0]&&r[1]&&YES(r[6])).forEach(r=>ROUTINES.push({id:r[0].trim(),name:r[1].trim(),tag:(r[2]||"").trim(),desc:r[3]||"",items:String(r[4]||"").split(/[,،\s]+/).filter(Boolean),price:N(r[5])}))}
   if(st && st.length>1){
