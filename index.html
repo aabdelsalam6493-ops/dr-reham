@@ -306,6 +306,17 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
 .acc label{display:block;font-weight:700;color:var(--brown);margin:12px 0 4px;font-size:15px}
 #shFoot{display:flex;gap:8px;align-items:center}
 .acc .sw{background:none;border:0;color:var(--golddk);font-weight:700;padding:0;min-height:44px;text-decoration:underline}
+.loy{background:linear-gradient(135deg,#FBF1DE,#F6E4DF);border:1.5px solid var(--gold);border-radius:18px;padding:14px;margin-bottom:6px}
+.loy .lh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.loy .lh b{color:var(--brown);font-size:18px}.loy .lh span{font-weight:700;color:var(--golddk)}
+.loy .bar{height:12px;background:rgba(255,255,255,.85);border-radius:6px;overflow:hidden;margin:10px 0 4px;border:1px solid var(--line)}
+.loy .bar span{display:block;height:100%;background:linear-gradient(90deg,var(--gold),#E0C38F);border-radius:6px}
+.loy .ends{display:flex;justify-content:space-between;font-size:12px;color:var(--mute)}
+.loy p{margin:8px 0 0;font-size:14px;line-height:1.55}
+.rw{background:var(--card);border:1px dashed var(--gold);border-radius:14px;padding:10px;margin-top:10px}
+.rw b{color:var(--brown)}.rw .seg{margin-top:8px}
+.rw select{width:100%;min-height:44px;border-radius:12px;border:1px solid var(--line);background:#fff;font:inherit;padding:0 8px;margin-top:8px}
+.rw .go{min-height:44px;border-radius:12px;border:0;background:var(--ink);color:#fff;font-weight:700;padding:0 16px;margin-top:8px;width:100%}
+.ost{font-size:12px;font-weight:700;border-radius:10px;padding:0 8px;white-space:nowrap}.ost.pending{background:#FBF1DE;color:var(--golddk)}.ost.delivered{background:#E3F3E8;color:#1F6B3A}.ost.cancelled{background:var(--blush2);color:var(--brown)}
 </style>
 </head>
 <body>
@@ -913,6 +924,7 @@ $("#form").addEventListener("submit",e=>{
   L.push("",`المنتجات: ${t.sub} ${CONFIG.currency}`,`منطقة التوصيل: ${t.z.name}`,`التوصيل: ${t.free?"مجاني":t.ship==null?"يتحدد بعد إرسال العنوان":t.ship+" "+CONFIG.currency}`,`الإجمالي: ${t.total} ${CONFIG.currency}${t.ship==null?" (من غير التوصيل)":""}`,"الدفع: كاش عند الاستلام",
     `التوصيل المتوقع: ${leadText(t.lead).replace("يوصلك ","")}`,"",`الاسم: ${name}`,`الموبايل: ${normPhone(phone)}`,`العنوان: ${addr}`);
   if(notes)L.push("ملاحظة / ميعاد: "+notes);
+  openRewards().filter(r=>r.choice).forEach(r=>{const p=r.code&&byId(r.code);L.push("",`🎁 مكافأتي (المستوى ${r.level}): ${r.choice==="half"?"خصم 50% على "+(p?p.name:r.code):"هدية مجانية"}`)});
   L.push("","عايزة الاستشارة المجانية مع الطلب ✔");
   logOrder(t);
   sendWA(L.join("\n"));
@@ -1051,7 +1063,7 @@ function logOrder(t){
   if(!TOKEN||!ME) return;
   const items=[];
   t.lines.forEach(l=>{ if(l.p.routine) rItems(l.p.routine).forEach(x=>items.push({code:x.id,qty:l.n,price:x.price,name:x.name})); else items.push({code:l.p.id,qty:l.n,price:l.p.price,name:l.p.name}) });
-  rpc("store_log_order",{p_token:TOKEN,p_items:items}).then(r=>{if(r&&r.ok)(ME.orders=ME.orders||[]).unshift({at:new Date().toISOString(),items})}).catch(()=>{});
+  rpc("store_log_order",{p_token:TOKEN,p_items:items}).then(r=>{if(r&&r.ok){(ME.orders=ME.orders||[]).unshift({at:new Date().toISOString(),items,status:"pending"});rpc("store_me",{p_token:TOKEN}).then(m=>{if(m&&m.me)setMe(m.me)}).catch(()=>{})}}).catch(()=>{});
 }
 function saveConsult(){
   if(!TOKEN||!ME||!W||!W.topic) return;
@@ -1102,6 +1114,40 @@ function renderForYou(){
 const ERR={bad_name:"اكتبي اسمك (حرفين على الأقل)",bad_phone:"رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01",bad_pin:"الرقم السري 4 أرقام",phone_exists:"الرقم ده متسجل قبل كده، ادخلي بالرقم السري بتاعك",no_account:"الرقم ده مش متسجل، اعملي حساب جديد في ثواني",wrong_pin:"الرقم السري غلط",locked:"محاولات كتير غلط، استني ربع ساعة وجربي تاني",reset:"الرقم السري اتلغى، سجّلي تاني بنفس الرقم واختاري رقم سري جديد"};
 function openAcct(){if(ME)AC.mode="me";else if(AC.mode==="me")AC.mode="reg";acRender();open("#acct");$("#acBody").focus()}
 const miniRow = (p,btns) => `<div class="it">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:bottle(p.cat)}<div><b>${esc(p.name)}</b><br><span class="tiny">${p.out?"خلصان حالياً":money(p.price)}</span></div>${btns}</div>`;
+const OST={pending:"بيتأكد",delivered:"اتسلم ✓",cancelled:"اتلغى"};
+const RWN={gift:"هدية مجانية 🎁",half:"خصم 50% على منتج تختاريه"};
+function openRewards(){return ME&&ME.loyalty?(ME.loyalty.rewards||[]).filter(r=>!r.used_at):[]}
+function rewardBox(r){
+  const ed=AC.rw&&AC.rw.level===r.level?AC.rw:null;
+  if(r.choice&&!ed){const p=r.code&&byId(r.code);
+    return `<div class="rw"><b>🎁 مكافأة المستوى ${r.level}</b><p>اخترتي: ${r.choice==="half"?"خصم 50% على "+esc(p?p.name:r.code):"هدية مجانية من د. ريهام"}. هتوصلك مع طلبك الجاي، وهنكتبها لوحدها في رسالة الطلب.</p><button class="sw" data-rwedit="${r.level}">غيري اختيارك</button></div>`}
+  const c=ed?ed.choice:null;
+  const opts=products.filter(p=>!p.out&&!p.routine).slice().sort((a,b)=>String(a.name).localeCompare(String(b.name),"ar"));
+  return `<div class="rw"><b>🎉 مبروك! وصلتي المستوى ${r.level}</b><p>اختاري مكافأتك:</p>
+    <div class="seg"><button data-rwc="${r.level}:gift" aria-pressed="${c==="gift"}">هدية مجانية 🎁</button><button data-rwc="${r.level}:half" aria-pressed="${c==="half"}">خصم 50% على منتج</button></div>
+    ${c==="half"?`<select id="rwSel" aria-label="اختاري المنتج"><option value="">اختاري المنتج اللي عايزة عليه الخصم</option>${opts.map(p=>`<option value="${esc(p.id)}" ${ed.code===p.id?"selected":""}>${esc(p.name)} · ${money(p.price)}</option>`).join("")}</select>`:""}
+    ${c?`<button class="go" data-rwsave="${r.level}">تأكيد الاختيار ✓</button>`:""}</div>`;
+}
+function loyaltyHTML(){
+  const L=ME&&ME.loyalty; if(!L) return "";
+  const step=+L.step||5000, tot=+L.total||0, lv=+L.level||0, base=lv*step, pct=Math.max(0,Math.min(100,Math.round((tot-base)/step*100)));
+  const used=(L.rewards||[]).filter(r=>r.used_at).length;
+  return `<div class="loy"><div class="lh"><b>👑 ${lv?"المستوى "+lv:"برنامج هدايا د. ريهام"}</b><span>مشترياتك: ${money(tot)}</span></div>
+    <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><span style="width:${pct}%"></span></div>
+    <div class="ends"><span>${money(base)}</span><span>${money(base+step)}</span></div>
+    <p>فاضلك <b>${money(Math.max(0,+L.left||0))}</b> وتكسبي هدية مجانية أو خصم 50% على منتج تختاريه، وده بيتكرر كل ${money(step)}.</p>
+    ${+L.pending?`<p class="tiny">وفيه ${money(+L.pending)} من طلباتك لسه بيتأكدوا، وهيتحسبوا أول ما الطلب يوصلك.</p>`:`<p class="tiny">بيتحسب بس الطلب اللي وصلك واستلمتيه.</p>`}
+    ${openRewards().map(rewardBox).join("")}
+    ${used?`<p class="tiny">استلمتي ${used} ${used==1?"مكافأة":"مكافآت"} قبل كده 💛</p>`:""}</div>`;
+}
+async function saveReward(level){
+  const c=AC.rw&&AC.rw.level===level?AC.rw.choice:null; if(!c) return;
+  const code=c==="half"?($("#rwSel")&&$("#rwSel").value):null;
+  if(c==="half"&&!code){toast("اختاري المنتج الأول");return}
+  try{const r=await rpc("store_reward_choose",{p_token:TOKEN,p_level:level,p_choice:c,p_code:code});
+    if(!r||r.error) throw 0; AC.rw=null; setMe(r.me); acRender(); toast("تمام، مكافأتك اتسجلت 🎁")}
+  catch(e){toast("معرفناش نسجل اختيارك دلوقتي، جربي تاني")}
+}
 function acRender(){
   const b=$("#acBody"), f=$("#acFoot"); let h="", ft="";
   if(AC.mode==="guest"){
@@ -1121,7 +1167,7 @@ function acRender(){
       ${reg?`<label for="acName">الاسم</label><input class="f" id="acName" autocomplete="name" placeholder="اسمك">`:""}
       <label for="acPhone">رقم الموبايل</label><input class="f" id="acPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx">
       <label for="acPin">${reg?"اختاري رقم سري (4 أرقام)":"الرقم السري"}</label><input class="f" id="acPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${reg?"new-password":"current-password"}" dir="ltr" placeholder="••••">
-      <p class="tiny">${reg?"الرقم السري ده عشان تفتحي حسابك من أي موبايل تاني. بياناتك بتوصل لـ د. ريهام بس.":"نسيتي الرقم السري؟ ابعتي لنا على واتساب وهنساعدك."}</p>
+      <p class="tiny">${reg?"الرقم السري ده عشان تفتحي حسابك من أي موبايل تاني، ومشترياتك بتتجمع في حسابك وتكسبي بيها هدايا 🎁. بياناتك بتوصل لـ د. ريهام بس.":"نسيتي الرقم السري؟ ابعتي لنا على واتساب وهنساعدك."}</p>
       <div class="err" id="acErr">${esc(AC.err||"")}</div>
       <button class="sw" data-ac="${reg?"login":"reg"}">${reg?"عندك حساب؟ ادخلي من هنا":"أول مرة؟ اعملي حساب جديد"}</button>
       ${PENDING&&PENDING.t==="notify"?`<br><button class="sw" data-ac="guest">كمّلي من غير تسجيل</button>`:`<p class="tiny">مش لازم تسجّلي عشان تطلبي أو تحفظي المفضلة. التسجيل بس عشان تلاقي حاجتك من أي موبايل.</p>`}`;
@@ -1130,10 +1176,10 @@ function acRender(){
     $("#acT").textContent = "أهلاً "+ME.name.split(" ")[0]+" 🌸";
     const favs=[...FAV].map(byId).filter(Boolean), reqs=[...REQ].map(byId).filter(Boolean);
     const skins=["دهنية","مختلطة","جافة","حساسة","مش عارفة"];
-    h=`<label>نوع بشرتك (عشان نرشحلك الأنسب)</label><div class="seg">${skins.map(s=>`<button data-skin="${s}" aria-pressed="${ME.skin_type===s}">${s}</button>`).join("")}</div>
+    h=`${loyaltyHTML()}<label>نوع بشرتك (عشان نرشحلك الأنسب)</label><div class="seg">${skins.map(s=>`<button data-skin="${s}" aria-pressed="${ME.skin_type===s}">${s}</button>`).join("")}</div>
       <h4>❤ المفضلة (${favs.length})</h4><div class="lst">${favs.length?favs.map(p=>miniRow(p,p.out?`<button data-notify="${esc(p.id)}">${REQ.has(p.id)?"✓ هنبلغك":"🔔 بلغيني"}</button>`:`<button data-add="${esc(p.id)}">🛒 للسلة</button>`)+"").join(""):`<p class="tiny">دوسي على القلب ♡ في أي منتج عشان يتحفظ هنا.</p>`}</div>
       ${reqs.length?`<h4>🔔 مستنية ترجع (${reqs.length})</h4><div class="lst">${reqs.map(p=>miniRow(p,`<button data-notify="${esc(p.id)}">إلغاء</button>`)).join("")}</div>`:""}
-      ${(ME.orders||[]).length?`<h4>طلباتك اللي فاتت</h4><div class="lst">${ME.orders.slice(0,5).map((o,i)=>`<div class="it"><div><b>${new Date(o.at).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}</b><br><span class="tiny">${(o.items||[]).map(x=>esc(x.name)+" × "+x.qty).join("، ")}</span></div><button data-reorder="${i}">اطلبيه تاني</button></div>`).join("")}</div>`:""}
+      ${(ME.orders||[]).length?`<h4>طلباتك اللي فاتت</h4><div class="lst">${ME.orders.slice(0,5).map((o,i)=>`<div class="it"><div><b>${new Date(o.at).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}</b> ${OST[o.status]?`<span class="ost ${o.status}">${OST[o.status]}</span>`:""}<br><span class="tiny">${(o.items||[]).map(x=>esc(x.name)+" × "+x.qty).join("، ")}</span></div><button data-reorder="${i}">اطلبيه تاني</button></div>`).join("")}</div>`:""}
       <p class="tiny" style="margin-top:18px">رقمك: <span dir="ltr">${esc(ME.phone)}</span></p>`;
     ft=`<button class="btn b2" id="acOut">خروج من الحساب</button>${ME.is_admin?`<a class="btn b1" href="admin.html">لوحة التحكم</a>`:""}`;
   }
@@ -1178,8 +1224,12 @@ $("#acct").addEventListener("click",async e=>{
   if(b.dataset.fav) return toggleFav(b.dataset.fav);
   if(b.dataset.notify) return toggleNotify(b.dataset.notify);
   if(b.dataset.add){addToCart(b.dataset.add);acRender();return}
+  if(b.dataset.rwedit){const lv=+b.dataset.rwedit;const r=openRewards().find(x=>x.level===lv);AC.rw={level:lv,choice:r&&r.choice,code:r&&r.code};acRender();return}
+  if(b.dataset.rwc){const [lv,c]=b.dataset.rwc.split(":");const keep=AC.rw&&AC.rw.level===+lv?AC.rw.code:null;AC.rw={level:+lv,choice:c,code:keep};acRender();return}
+  if(b.dataset.rwsave) return saveReward(+b.dataset.rwsave);
   if(b.dataset.reorder!==undefined){const o=ME.orders[+b.dataset.reorder];let n=0;(o.items||[]).forEach(x=>{const p=byId(x.code);if(p&&!p.out){cart[p.id]=(cart[p.id]||0)+(x.qty||1);n++}});save();render();closeTop();toast(n?"اتضافوا للسلة ✓":"المنتجات دي مش متوفرة دلوقتي");if(n){open("#drawer");$("#cartTitle").focus()}}
 });
+$("#acct").addEventListener("change",e=>{if(e.target.id==="rwSel"&&AC.rw)AC.rw.code=e.target.value});
 $("#acct").addEventListener("keydown",e=>{if(e.key==="Enter"&&e.target.matches("input"))acSubmit()});
 
 /* روتين النهارده: بيتغير لوحده كل يوم من المنتجات الموجودة */

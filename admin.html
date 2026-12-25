@@ -19,7 +19,14 @@ h1{color:var(--brown);font-size:24px;margin:8px 0}h2{color:var(--brown);font-siz
 .who{display:flex;align-items:center;gap:8px;border-top:1px dashed var(--line);padding:8px 0}.who span{flex:1}
 .tag{font-size:13px;font-weight:700;border-radius:10px;padding:1px 9px}.ok{background:#E3F3E8;color:#1F6B3A}.no{background:var(--blush2);color:var(--brown)}
 .tiny{color:var(--mute);font-size:14px}
-.ct{width:100%;border-collapse:collapse;font-size:14px}.ct th,.ct td{border-top:1px dashed var(--line);padding:6px 4px;text-align:right}.ct th{color:var(--mute);font-weight:500}.ct td.n{white-space:nowrap;direction:ltr;text-align:left}.lo{color:#C0392B;font-weight:700}.err{color:#C0392B;font-weight:500}
+.ct{width:100%;border-collapse:collapse;font-size:14px}.ct th,.ct td{border-top:1px dashed var(--line);padding:6px 4px;text-align:right}.ct th{color:var(--mute);font-weight:500}.ct td.n{white-space:nowrap;direction:ltr;text-align:left}.lo{color:#C0392B;font-weight:700}
+details.cu{background:var(--card);border:1px solid var(--line);border-radius:16px;margin-bottom:8px}details.cu summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;align-items:center;gap:10px;min-height:48px}details.cu summary::-webkit-details-marker{display:none}
+details.cu summary span{flex:1;min-width:0}details.cu summary b.t{color:var(--brown);white-space:nowrap}details.cu .in{padding:0 14px 12px}
+.bar{height:8px;background:var(--blush2);border-radius:4px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:var(--gold)}
+.ln{display:flex;gap:8px;align-items:center;border-top:1px dashed var(--line);padding:6px 0;font-size:14px}.ln span{flex:1;min-width:0}
+.tot{width:110px;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 8px;font-size:16px;direction:ltr}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.sm{min-height:38px;padding:0 12px;font-size:14px}
+.pd{background:#FBF1DE;color:var(--golddk)}.err{color:#C0392B;font-weight:500}
 </style>
 </head>
 <body>
@@ -34,7 +41,7 @@ const SHEET="1sD4AOZBEn8FyLtBgSimbG_21Vf7r3cGWjQT4zNBweew";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const normPhone=p=>String(p??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"").replace(/^0020(?=1)/,"0").replace(/^20(?=1)/,"0").replace(/^1/,"01");
-let TOKEN=null,ME=null,DATA=null,PROD={},COSTS=[];
+let TOKEN=null,ME=null,DATA=null,PROD={},COSTS=[],CU=null,OPEN=new Set();
 try{TOKEN=localStorage.getItem("drreham-token")}catch(e){}
 async function rpc(fn,args){const r=await fetch(DB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":DB.key,"Content-Type":"application/json"},body:JSON.stringify(args||{})});if(!r.ok)throw new Error("net");const t=await r.text();return t?JSON.parse(t):null}
 function parseCSV(txt){const rows=[];let r=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c=='"'&&txt[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
@@ -43,6 +50,34 @@ async function loadProducts(){
     parseCSV(t.replace(/^﻿/,"")).slice(1).forEach(r=>{if(r[0])PROD[r[0].trim()]={name:r[1],price:parseFloat(r[4])||0,avail:String(r[8]||"").trim()}})}catch(e){}
 }
 const pname=c=>PROD[c]?PROD[c].name:c;
+const EGP=n=>Number(n||0).toLocaleString("en-US")+" ج";
+const dt=t=>new Date(t).toLocaleDateString("ar-EG",{day:"numeric",month:"long"});
+const OST={pending:["مستني تأكيد","pd"],delivered:["اتسلم","ok"],cancelled:["اتلغى","no"]};
+const itemsTxt=it=>(it||[]).map(x=>esc(x.name||pname(x.code))+" × "+x.qty).join("، ");
+function pendingView(){
+  const L=CU.pending_orders||[];
+  return `<h2>🧾 طلبات مستنية تأكيد (${L.length})</h2>
+  <p class="tiny">أول ما الطلب يتسلم ويتدفع دوسي "اتسلم"، وساعتها بس يتحسب في مشتريات العميلة. لو المبلغ اتغير عدّليه قبلها.</p>
+  ${L.length?L.map(o=>`<div class="card"><b>${esc(o.name)}</b> · <span dir="ltr">${esc(o.phone)}</span> <span class="tiny">${dt(o.at)}</span>
+    <p class="tiny" style="margin:4px 0">${itemsTxt(o.items)}</p>
+    <div class="row"><label class="tiny" for="t${o.id}">المبلغ</label><input class="tot" id="t${o.id}" type="number" inputmode="decimal" min="0" value="${Number(o.subtotal)}">
+    <button class="btn bw sm" data-ost="${o.id}:delivered">اتسلم ✓</button><button class="btn b2 sm" data-ost="${o.id}:cancelled">اتلغى</button></div></div>`).join(""):`<p class="tiny">مفيش طلبات مستنية.</p>`}`;
+}
+function custView(){
+  const L=CU.customers||[], step=Number(CU.step)||5000;
+  return `<h2>👑 مشتريات العميلات والمستويات</h2>
+  <div class="card"><p class="tiny" style="margin:0">كل ${EGP(step)} مشتريات متسلمة = مستوى جديد ومكافأة (هدية مجانية أو خصم 50% على منتج تختاره العميلة).</p>
+  <div class="row"><label class="tiny" for="step">المستوى كل</label><input class="tot" id="step" type="number" inputmode="numeric" min="100" value="${step}"><button class="btn b2 sm" id="saveStep">حفظ</button> <span class="tiny" id="smsg"></span></div></div>
+  ${L.length?L.map(c=>{const l=c.loyalty||{},tot=Number(l.total)||0,lv=Number(l.level)||0,pct=Math.min(100,Math.round((tot-lv*step)/step*100));
+    const open=(l.rewards||[]).filter(r=>!r.used_at),used=(l.rewards||[]).filter(r=>r.used_at);
+    return `<details class="cu" data-cu="${esc(c.id)}" ${OPEN.has(c.id)?"open":""}><summary><span><b>${esc(c.name)}</b>${c.is_admin?` <span class="tag no">حساب الإدارة</span>`:""}${open.length?` <span class="tag pd">🎁 ليها مكافأة</span>`:""}<br><span class="tiny">${lv?"المستوى "+lv+" · ":""}فاضل ${EGP(l.left)} للمستوى الجاي</span><div class="bar"><i style="width:${pct}%"></i></div></span><b class="t">${EGP(tot)}</b></summary>
+    <div class="in"><p class="tiny" style="margin:0"><span dir="ltr">${esc(c.phone)}</span>${c.area?" · "+esc(c.area):""} · مسجلة من ${dt(c.since)} · ${l.delivered_orders||0} طلب متسلم${Number(l.pending)?" · "+EGP(l.pending)+" مستني تأكيد":""}</p>
+    ${(l.rewards||[]).length?`<h3 class="tiny" style="margin:10px 0 0;font-weight:700">المكافآت</h3>`+(l.rewards||[]).map(r=>`<div class="ln"><span>المستوى ${r.level}: ${r.choice==="half"?"خصم 50% على "+esc(pname(r.code)):r.choice==="gift"?"هدية مجانية":"لسه ما اختارتش"}${r.used_at?` <span class="tag ok">اتسلمت ${dt(r.used_at)}</span>`:""}</span>${r.used_at?`<button class="btn b2 sm" data-rw="${esc(c.id)}:${r.level}:0">تراجع</button>`:`<button class="btn bw sm" data-rw="${esc(c.id)}:${r.level}:1">سلمتها ✓</button>`}</div>`).join(""):""}
+    <h3 class="tiny" style="margin:10px 0 0;font-weight:700">المنتجات اللي خدتها</h3>
+    ${(c.products||[]).length?(c.products||[]).map(p=>`<div class="ln"><span>${esc(pname(p.code)||p.name)}</span><span class="tiny" style="flex:none">× ${p.qty} · ${EGP(p.amount)}</span></div>`).join(""):`<p class="tiny">لسه مفيش طلبات متسلمة.</p>`}
+    ${(c.orders||[]).length?`<h3 class="tiny" style="margin:10px 0 0;font-weight:700">كل الطلبات</h3>`+(c.orders||[]).map(o=>`<div class="ln"><span>${dt(o.at)} <span class="tag ${OST[o.status][1]}">${OST[o.status][0]}</span><br><span class="tiny">${itemsTxt(o.items)}</span></span><span class="tiny" style="flex:none">${EGP(o.total??o.subtotal)}</span>${o.status!=="pending"?`<button class="btn b2 sm" data-ost="${o.id}:pending">رجّعيه</button>`:""}</div>`).join(""):""}
+    </div></details>`}).join(""):`<p class="tiny">لسه مفيش عميلات مسجلين.</p>`}`;
+}
 const back=c=>PROD[c]&&!["لا","خلصان","مخفي","no","0","false"].includes(PROD[c].avail.toLowerCase());
 function loginView(err){
   $("#app").innerHTML=`<div class="card"><p class="tiny">ادخلي برقم الموبايل والرقم السري بتوع حساب الإدارة على الموقع.</p>
@@ -62,6 +97,7 @@ function costView(){
 function view(){
   const d=DATA;
   $("#app").innerHTML=`<div class="stats"><div><b>${d.customers}</b>عميلة مسجلة</div><div><b>${d.new_7d}</b>جديد في 7 أيام</div><div><b>${d.orders_30d}</b>طلب في 30 يوم</div></div>
+  ${CU?pendingView()+custView():""}
   <h2>🔔 مستنيين منتجات ترجع (${d.requests.reduce((s,r)=>s+r.n,0)})</h2>
   ${d.requests.length?d.requests.map(r=>`<div class="card"><b>${esc(pname(r.code))}</b> <span class="tiny">(${esc(r.code)})</span>
     <span class="tag ${back(r.code)?"ok":"no"}">${back(r.code)?"رجع متوفر، بلغيهم":"لسه خلصان، وفّريه"}</span>
@@ -83,6 +119,8 @@ async function load(){
   if(!r||r.error){loginView(r&&r.error==="auth"?"الحساب ده مش حساب إدارة، أو محتاجة تدخلي تاني.":"حصلت مشكلة في الاتصال.");return}
   const c=await rpc("store_admin_costs",{p_token:TOKEN}).catch(()=>null);
   COSTS=c&&c.costs?c.costs:[];
+  const cu=await rpc("store_admin_customers",{p_token:TOKEN}).catch(()=>null);
+  CU=cu&&!cu.error?cu:null;
   DATA=r;view();
 }
 document.addEventListener("click",async e=>{
@@ -90,10 +128,17 @@ document.addEventListener("click",async e=>{
   if(b.id==="go"){const r=await rpc("store_login",{p_phone:normPhone($("#ph").value),p_pin:$("#pin").value.trim()}).catch(()=>null);
     if(!r||r.error){loginView({wrong_pin:"الرقم السري غلط",no_account:"الرقم مش متسجل",locked:"محاولات كتير، استني ربع ساعة"}[r&&r.error]||"حصلت مشكلة");return}
     TOKEN=r.token;try{localStorage.setItem("drreham-token",TOKEN)}catch(e){}load()}
+  else if(b.dataset.ost){const [id,st]=b.dataset.ost.split(":");const inp=$("#t"+id);const tot=st==="delivered"&&inp&&inp.value!==""?Number(inp.value):null;
+    if(tot!==null&&!(tot>=0)){alert("اكتبي المبلغ صح");return}b.disabled=true;
+    const r=await rpc("store_admin_order_status",{p_token:TOKEN,p_id:+id,p_status:st,p_total:tot}).catch(()=>null);if(r&&r.ok)load();else{b.disabled=false;alert("حصلت مشكلة، جربي تاني")}}
+  else if(b.dataset.rw){const [cid,lv,u]=b.dataset.rw.split(":");b.disabled=true;OPEN.add(cid);
+    const r=await rpc("store_admin_reward_used",{p_token:TOKEN,p_customer:cid,p_level:+lv,p_used:u==="1"}).catch(()=>null);if(r&&r.ok)load();else{b.disabled=false;alert("حصلت مشكلة، جربي تاني")}}
+  else if(b.id==="saveStep"){const v=Number($("#step").value);const r=await rpc("store_admin_set_step",{p_token:TOKEN,p_step:v}).catch(()=>null);if(r&&r.ok)load();else $("#smsg").textContent="اكتبي رقم من 100 لفوق"}
   else if(b.dataset.done){const r=await rpc("store_admin_mark_notified",{p_token:TOKEN,p_code:b.dataset.done}).catch(()=>null);if(r&&!r.error)load()}
   else if(b.id==="reset"){const ph=normPhone($("#rph").value);const r=await rpc("store_admin_reset_pin",{p_token:TOKEN,p_phone:ph}).catch(()=>null);$("#rmsg").textContent=r&&r.done?"تم، تقدر تسجّل تاني بنفس الرقم":"الرقم ده مش لاقيينه"}
   else if(b.id==="out"){await rpc("store_logout",{p_token:TOKEN}).catch(()=>{});TOKEN=null;try{localStorage.removeItem("drreham-token")}catch(e){}loginView()}
 });
+document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.cu"))d.open?OPEN.add(d.dataset.cu):OPEN.delete(d.dataset.cu)},true);
 loadProducts().then(load);
 }
 </script>
