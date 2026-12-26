@@ -838,6 +838,8 @@ function renderRoutines(){
 const normSearch = s => String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670]/g,"").replace(/[إأآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
 const brandName = p => String(p.name||"").trim().split(/\s+/)[0]||"";
 function briefOf(p){
+  const b=String(p.brief||"").trim();
+  if(b)return b;
   const k=String(p.forWho||"").trim();
   if(k){const first=k.split(/[.\n؛;]/)[0].trim();return first.length>72?first.slice(0,69).trim()+"…":first}
   return [p.tag,p.cat].filter(Boolean).join(" · ");
@@ -915,7 +917,7 @@ function filteredProducts(){
     if(fTag&&p.tag!==fTag)return false;
     if(fBrand&&brandName(p)!==fBrand)return false;
     if(fPrice){if(p.out)return false;const [lo,hi]=fPrice.split("-").map(Number);if(p.price<lo||p.price>hi)return false}
-    if(q&&!normSearch([p.name,brandName(p),p.cat,p.tag,p.forWho,p.note].join(" ")).includes(q))return false;
+    if(q&&!normSearch([p.name,brandName(p),p.cat,p.tag,p.brief,p.forWho,p.note].join(" ")).includes(q))return false;
     return true;
   });
   const availFirst=(a,b)=>(a.out-b.out);
@@ -1247,7 +1249,7 @@ async function loadSheet(){
   const [pr,rt,st,rv] = await Promise.all(["المنتجات","الروتينات","الإعدادات","التقييمات"].map(n=>getTab(n).catch(()=>null)));
   if(pr && pr.length>1){
     const seen=new Set();
-    const list = pr.slice(1).filter(r=>r[0]&&r[1]&&(YES(r[8])||OUT(r[8]))).map(r=>({out:OUT(r[8]),id:r[0].trim(),name:r[1].trim(),cat:(r[2]||"أخرى").trim(),tag:(r[3]||"").trim(),price:N(r[4]),old:N(r[5]),lead:N(r[6])||24,img:imgUrl(r[7]),note:r[9]||"",forWho:r[10]||"",avoid:r[11]||"",how:r[12]||""}))
+    const list = pr.slice(1).filter(r=>r[0]&&r[1]&&(YES(r[8])||OUT(r[8]))).map(r=>({out:OUT(r[8]),id:r[0].trim(),name:r[1].trim(),cat:(r[2]||"أخرى").trim(),tag:(r[3]||"").trim(),price:N(r[4]),old:N(r[5]),lead:N(r[6])||24,img:imgUrl(r[7]),note:r[9]||"",forWho:r[10]||"",avoid:r[11]||"",how:r[12]||"",brief:r[14]||""}))
       .filter(p=>p.id&&!seen.has(p.id)&&seen.add(p.id)&&(p.out||p.price>0));
     if(list.length){products=list.filter(p=>!p.out).concat(list.filter(p=>p.out));SHEET_OK=true;$("#sampleNote").hidden=true}
   }
