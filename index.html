@@ -1111,7 +1111,7 @@ function renderForYou(){
 }
 
 /* ===== نافذة الحساب ===== */
-const ERR={bad_name:"اكتبي اسمك (حرفين على الأقل)",bad_phone:"رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01",bad_pin:"الرقم السري 4 أرقام",phone_exists:"الرقم ده متسجل قبل كده، ادخلي بالرقم السري بتاعك",no_account:"الرقم ده مش متسجل، اعملي حساب جديد في ثواني",wrong_pin:"الرقم السري غلط",locked:"محاولات كتير غلط، استني ربع ساعة وجربي تاني",reset:"الرقم السري اتلغى، سجّلي تاني بنفس الرقم واختاري رقم سري جديد"};
+const ERR={bad_name:"اكتبي اسمك (حرفين على الأقل)",bad_phone:"رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01",bad_pin:"الرقم السري 4 أرقام",phone_exists:"الرقم ده متسجل قبل كده، ادخلي بالرقم السري بتاعك",no_account:"الرقم ده مش متسجل، اعملي حساب جديد في ثواني",wrong_pin:"الرقم السري غلط",locked:"محاولات كتير غلط، استني نص ساعة وجربي تاني",reset:"الرقم السري المؤقت خلصت صلاحيته، كلمينا على واتساب",same_pin:"اختاري رقم سري مختلف عن المؤقت"};
 function openAcct(){if(ME)AC.mode="me";else if(AC.mode==="me")AC.mode="reg";acRender();open("#acct");$("#acBody").focus()}
 const miniRow = (p,btns) => `<div class="it">${p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:bottle(p.cat)}<div><b>${esc(p.name)}</b><br><span class="tiny">${p.out?"خلصان حالياً":money(p.price)}</span></div>${btns}</div>`;
 const OST={pending:"بيتأكد",delivered:"اتسلم ✓",cancelled:"اتلغى"};
@@ -1159,6 +1159,13 @@ function acRender(){
       <div class="err" id="acErr">${esc(AC.err||"")}</div>
       <button class="sw" data-ac="reg">أو اعملي حساب عشان تلاقي المفضلة وطلباتك من أي موبايل</button>`;
     ft=`<button class="btn b1" id="acGo" ${AC.busy?"disabled":""}>${AC.busy?"لحظة...":"بلغيني 🔔"}</button>`;
+  } else if(AC.mode==="change"){
+    $("#acT").textContent="اختاري رقم سري جديد";
+    h=`<p class="hint">دخلتي برقم سري مؤقت. اختاري رقم سري جديد من 4 أرقام عشان حسابك يفضل أمان.</p>
+      <label for="acOld">الرقم المؤقت</label><input class="f" id="acOld" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="current-password" dir="ltr" placeholder="••••••">
+      <label for="acNew">الرقم السري الجديد (4 أرقام)</label><input class="f" id="acNew" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="new-password" dir="ltr" placeholder="••••">
+      <div class="err" id="acErr">${esc(AC.err||"")}</div>`;
+    ft=`<button class="btn b1" id="acChangeGo">حفظ الرقم الجديد ✓</button>`;
   } else if(AC.mode!=="me"){
     const reg=AC.mode==="reg";
     $("#acT").textContent = reg?"حساب جديد في ثواني":"ادخلي لحسابك";
@@ -1166,7 +1173,7 @@ function acRender(){
       <p class="hint">${reg?"اسمك ورقم موبايلك ورقم سري من 4 أرقام تختاريه، وخلاص.":"بنفس رقم الموبايل والرقم السري اللي اخترتيه."}</p>
       ${reg?`<label for="acName">الاسم</label><input class="f" id="acName" autocomplete="name" placeholder="اسمك">`:""}
       <label for="acPhone">رقم الموبايل</label><input class="f" id="acPhone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx">
-      <label for="acPin">${reg?"اختاري رقم سري (4 أرقام)":"الرقم السري"}</label><input class="f" id="acPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="${reg?"new-password":"current-password"}" dir="ltr" placeholder="••••">
+      <label for="acPin">${reg?"اختاري رقم سري (4 أرقام)":"الرقم السري"}</label><input class="f" id="acPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="${reg?4:6}" autocomplete="${reg?"new-password":"current-password"}" dir="ltr" placeholder="••••">
       <p class="tiny">${reg?"الرقم السري ده عشان تفتحي حسابك من أي موبايل تاني، ومشترياتك بتتجمع في حسابك وتكسبي بيها هدايا 🎁. بياناتك بتوصل لـ د. ريهام بس.":"نسيتي الرقم السري؟ ابعتي لنا على واتساب وهنساعدك."}</p>
       <div class="err" id="acErr">${esc(AC.err||"")}</div>
       <button class="sw" data-ac="${reg?"login":"reg"}">${reg?"عندك حساب؟ ادخلي من هنا":"أول مرة؟ اعملي حساب جديد"}</button>
@@ -1197,7 +1204,7 @@ async function acSubmit(){
     if(!e){PENDING=null;AC.why="";closeTop()} else {acRender()}
     return}
   const reg=AC.mode==="reg", name=reg?$("#acName").value.trim():"", phone=normPhone($("#acPhone").value), pin=String($("#acPin").value).replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).trim();
-  AC.err = reg&&name.length<2?ERR.bad_name:!phoneOk(phone)?ERR.bad_phone:!/^\d{4}$/.test(pin)?ERR.bad_pin:"";
+  AC.err = reg&&name.length<2?ERR.bad_name:!phoneOk(phone)?ERR.bad_phone:!(reg?/^\d{4}$/:/^\d{4,6}$/).test(pin)?ERR.bad_pin:"";
   if(AC.err){$("#acErr").textContent=AC.err;return}
   AC.busy=true;$("#acGo").disabled=true;$("#acGo").textContent="لحظة...";
   try{
@@ -1208,7 +1215,9 @@ async function acSubmit(){
     const local=[...LFAV].filter(id=>!(r.me.wishlist||[]).includes(id));
     for(const id of local){try{const t=await rpc("store_wishlist_toggle",{p_token:r.token,p_code:id});if(t&&t.on)r.me.wishlist.unshift(id)}catch(e){}}
     LFAV=new Set();LS("drreham-favs",null);LREQ=new Set();LS("drreham-reqs",null);
-    setMe(r.me); toast(reg?"أهلاً بيكي، حسابك جاهز 🌸":"أهلاً بيكي تاني 🌸");
+    setMe(r.me);
+    if(r.me&&r.me.must_change_pin){AC.mode="change";AC.err="";PENDING=null;acRender();return}
+    toast(reg?"أهلاً بيكي، حسابك جاهز 🌸":"أهلاً بيكي تاني 🌸");
     const pend=PENDING; PENDING=null; closeTop();
     if(pend&&pend.t==="fav"&&!FAV.has(pend.id)) toggleFav(pend.id);
     if(pend&&pend.t==="notify"&&!REQ.has(pend.id)) toggleNotify(pend.id);
@@ -1219,6 +1228,15 @@ $("#acct").addEventListener("click",async e=>{
   if("close" in b.dataset){closeTop();return}
   if(b.dataset.ac){AC.mode=b.dataset.ac;AC.err="";acRender();return}
   if(b.id==="acGo") return acSubmit();
+  if(b.id==="acChangeGo"){
+    const oldPin=String($("#acOld").value).trim(), newPin=String($("#acNew").value).trim();
+    if(!/^\d{4,6}$/.test(oldPin)||!/^\d{4}$/.test(newPin)){AC.err=ERR.bad_pin;$("#acErr").textContent=AC.err;return}
+    b.disabled=true;
+    try{const r=await rpc("store_change_pin",{p_token:TOKEN,p_old:oldPin,p_new:newPin});
+      if(!r||r.error){AC.err=ERR[r&&r.error]||"حصلت مشكلة، جربي تاني";$("#acErr").textContent=AC.err;b.disabled=false;return}
+      setMe(r.me);AC.mode="me";AC.err="";acRender();toast("رقمك السري اتغيّر ✓")}
+    catch(e){AC.err="مفيش اتصال بالإنترنت أو حصلت مشكلة، جربي تاني";$("#acErr").textContent=AC.err;b.disabled=false}
+    return}
   if(b.id==="acOut"){try{await rpc("store_logout",{p_token:TOKEN})}catch(e){} saveTok(null); setMe(null); closeTop(); toast("خرجتي من الحساب"); return}
   if(b.dataset.skin){const s=b.dataset.skin;ME.skin_type=s;acRender();render();try{const r=await rpc("store_profile_update",{p_token:TOKEN,p_skin:s});if(r&&r.me)setMe(r.me)}catch(e){}return}
   if(b.dataset.fav) return toggleFav(b.dataset.fav);

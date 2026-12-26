@@ -109,8 +109,8 @@ function view(){
   <h2>💰 سعر التكلفة (للإدارة بس)</h2>
   ${costView()}
   <h2>عميلة نسيت الرقم السري</h2>
-  <div class="card"><p class="tiny">اكتبي رقمها، وبعدها هي تسجّل تاني بنفس الرقم وتختار رقم سري جديد. المفضلة وطلباتها بتفضل زي ما هي.</p>
-  <input class="f" id="rph" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"><button class="btn b2" id="reset">إلغاء الرقم السري القديم</button> <span id="rmsg" class="tiny"></span></div>
+  <div class="card"><p class="tiny">اكتبي رقمها وهيطلع لك رقم سري مؤقت من 6 أرقام صالح 24 ساعة. ابعتيه لها على واتساب، وهي تدخل بيه وتختار رقم سري جديد. المفضلة وطلباتها بتفضل زي ما هي.</p>
+  <input class="f" id="rph" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"><button class="btn b2" id="reset">عمل رقم سري مؤقت</button> <span id="rmsg" class="tiny"></span></div>
   <p class="tiny" style="margin-top:20px"><a href="./">الرجوع للموقع</a> · <button class="btn b2" id="out" style="min-height:36px">خروج</button></p>`;
 }
 async function load(){
@@ -135,7 +135,7 @@ document.addEventListener("click",async e=>{
     const r=await rpc("store_admin_reward_used",{p_token:TOKEN,p_customer:cid,p_level:+lv,p_used:u==="1"}).catch(()=>null);if(r&&r.ok)load();else{b.disabled=false;alert("حصلت مشكلة، جربي تاني")}}
   else if(b.id==="saveStep"){const v=Number($("#step").value);const r=await rpc("store_admin_set_step",{p_token:TOKEN,p_step:v}).catch(()=>null);if(r&&r.ok)load();else $("#smsg").textContent="اكتبي رقم من 100 لفوق"}
   else if(b.dataset.done){const r=await rpc("store_admin_mark_notified",{p_token:TOKEN,p_code:b.dataset.done}).catch(()=>null);if(r&&!r.error)load()}
-  else if(b.id==="reset"){const ph=normPhone($("#rph").value);const r=await rpc("store_admin_reset_pin",{p_token:TOKEN,p_phone:ph}).catch(()=>null);$("#rmsg").textContent=r&&r.done?"تم، تقدر تسجّل تاني بنفس الرقم":"الرقم ده مش لاقيينه"}
+  else if(b.id==="reset"){const ph=normPhone($("#rph").value);const r=await rpc("store_admin_reset_pin",{p_token:TOKEN,p_phone:ph}).catch(()=>null);$("#rmsg").textContent=r&&r.done&&r.temp_pin?("الرقم المؤقت: "+r.temp_pin+" — صالح 24 ساعة، ابعتيه للعميلة على واتساب"):r&&r.done?"تم":"الرقم ده مش لاقيينه"}
   else if(b.id==="out"){await rpc("store_logout",{p_token:TOKEN}).catch(()=>{});TOKEN=null;try{localStorage.removeItem("drreham-token")}catch(e){}loginView()}
 });
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.cu"))d.open?OPEN.add(d.dataset.cu):OPEN.delete(d.dataset.cu)},true);
