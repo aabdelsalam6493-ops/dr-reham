@@ -129,7 +129,7 @@ async function load(){
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
   if(b.id==="go"){const r=await rpc("store_login",{p_phone:normPhone($("#ph").value),p_pin:$("#pin").value.trim()}).catch(()=>null);
-    if(!r||r.error){loginView({wrong_pin:"الرقم السري غلط",no_account:"الرقم مش متسجل",locked:"محاولات كتير، استني ربع ساعة"}[r&&r.error]||"حصلت مشكلة");return}
+    if(!r||r.error){loginView({wrong_pin:"الرقم السري غلط",no_account:"الرقم مش متسجل",locked:"محاولات كتير، استني نص ساعة"}[r&&r.error]||"حصلت مشكلة");return}
     TOKEN=r.token;try{localStorage.setItem("drreham-token",TOKEN)}catch(e){}load()}
   else if(b.dataset.ost){const [id,st]=b.dataset.ost.split(":");const inp=$("#t"+id);const tot=st==="delivered"&&inp&&inp.value!==""?Number(inp.value):null;
     if(tot!==null&&!(tot>=0)){alert("اكتبي المبلغ صح");return}b.disabled=true;
