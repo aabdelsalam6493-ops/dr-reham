@@ -111,6 +111,9 @@ function view(){
   <h2>عميلة نسيت الرقم السري</h2>
   <div class="card"><p class="tiny">اكتبي رقمها وهيطلع لك رقم سري مؤقت من 6 أرقام صالح 24 ساعة. ابعتيه لها على واتساب، وهي تدخل بيه وتختار رقم سري جديد. المفضلة وطلباتها بتفضل زي ما هي.</p>
   <input class="f" id="rph" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"><button class="btn b2" id="reset">عمل رقم سري مؤقت</button> <span id="rmsg" class="tiny"></span></div>
+  <h2>مزامنة أسعار الكتالوج</h2>
+  <div class="card"><p class="tiny">بعد أي تعديل أسعار أو منتجات في الجدول، دوسي هنا عشان الأسعار اللي بتتسجل مع الطلبات تبقى من الجدول نفسه مش من موبايل العميلة.</p>
+  <button class="btn b2" id="syncCat">مزامنة الأسعار من الجدول</button> <span id="cmsg" class="tiny"></span></div>
   <p class="tiny" style="margin-top:20px"><a href="./">الرجوع للموقع</a> · <button class="btn b2" id="out" style="min-height:36px">خروج</button></p>`;
 }
 async function load(){
@@ -136,6 +139,9 @@ document.addEventListener("click",async e=>{
   else if(b.id==="saveStep"){const v=Number($("#step").value);const r=await rpc("store_admin_set_step",{p_token:TOKEN,p_step:v}).catch(()=>null);if(r&&r.ok)load();else $("#smsg").textContent="اكتبي رقم من 100 لفوق"}
   else if(b.dataset.done){const r=await rpc("store_admin_mark_notified",{p_token:TOKEN,p_code:b.dataset.done}).catch(()=>null);if(r&&!r.error)load()}
   else if(b.id==="reset"){const ph=normPhone($("#rph").value);const r=await rpc("store_admin_reset_pin",{p_token:TOKEN,p_phone:ph}).catch(()=>null);$("#rmsg").textContent=r&&r.done&&r.temp_pin?("الرقم المؤقت: "+r.temp_pin+" — صالح 24 ساعة، ابعتيه للعميلة على واتساب"):r&&r.done?"تم":"الرقم ده مش لاقيينه"}
+  else if(b.id==="syncCat"){b.disabled=true;await loadProducts();const items=Object.entries(PROD).filter(([code,p])=>p.name).map(([code,p])=>({code,name:p.name,price:p.price}));
+    const r=await rpc("store_admin_sync_catalogue",{p_token:TOKEN,p_items:items}).catch(()=>null);b.disabled=false;
+    $("#cmsg").textContent=r&&r.ok?("اتزامن "+r.items+" منتج ✓"):"حصلت مشكلة، جربي تاني"}
   else if(b.id==="out"){await rpc("store_logout",{p_token:TOKEN}).catch(()=>{});TOKEN=null;try{localStorage.removeItem("drreham-token")}catch(e){}loginView()}
 });
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.cu"))d.open?OPEN.add(d.dataset.cu):OPEN.delete(d.dataset.cu)},true);
