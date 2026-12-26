@@ -271,7 +271,7 @@ label.lb{font-size:14px;font-weight:500;color:var(--brown)}
 .sumc p{margin:2px 0;font-size:15px;display:flex;gap:8px;justify-content:space-between}
 .sumc p span{color:var(--mute)}
 pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;font:14px/1.6 "IBM Plex Sans Arabic",sans-serif;margin:0;max-height:50vh;overflow:auto}
-@media(max-width:900px){nav{display:none;position:absolute;top:64px;inset-inline:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}nav.open{display:flex}.menu{display:block;margin-inline-start:auto}.how{grid-template-columns:repeat(2,minmax(0,1fr))}.rgrid{grid-template-columns:1fr}}
+@media(max-width:900px){#nav{display:none;position:absolute;top:64px;inset-inline:0;background:var(--bg);flex-direction:column;padding:8px 16px 16px;border-bottom:1px solid var(--line)}#nav.open{display:flex}.menu{display:block;margin-inline-start:auto}.how{grid-template-columns:repeat(2,minmax(0,1fr))}.rgrid{grid-template-columns:1fr}}
 @media(max-width:700px){.hero .wrap,.cgrid,.agrid,.dgrid,.cband,.perks{grid-template-columns:1fr}.cbtn .btn{flex:1 1 140px;white-space:nowrap;padding:0 14px}.hero{padding-bottom:28px}.show{aspect-ratio:4/3.4}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.agrid svg{max-width:200px}.card h3{font-size:15px}.dr{font-size:12px}.hero h1{font-size:34px}}
 @media(max-width:560px){.wz{height:100%;border-radius:0}}
 /* mobile header: menu icon in the corner, logo kept inside its space, account+cart together on the other side */
@@ -389,8 +389,9 @@ body{padding-bottom:0}
 }
 .bottomnav{display:none}
 @media(max-width:760px){
- .bottomnav{position:fixed;inset-inline:0;bottom:0;z-index:8;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:5px 6px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(62,39,36,.08)}
- .bottomnav a,.bottomnav button{min-height:52px;border:0;background:none;color:var(--brown);text-decoration:none;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px;position:relative}
+ .bottomnav{position:fixed;top:auto;inset-inline:0;bottom:0;height:calc(62px + env(safe-area-inset-bottom));margin:0;z-index:8;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:1fr;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:5px 6px calc(5px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(62,39,36,.08)}
+ .bottomnav a,.bottomnav button{min-height:52px;height:100%;border:0;background:none;color:var(--brown);text-decoration:none;font-size:13px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;border-radius:14px;position:relative;padding:0}
+ .bottomnav a:hover{background:transparent}
  .bottomnav .bn-ic{font-size:19px;line-height:1}.bottomnav .bn-count{position:absolute;top:2px;inset-inline-end:calc(50% - 24px);background:var(--brown);color:#fff;border-radius:999px;font-size:11px;padding:0 6px}
  .cbar{bottom:66px}
  .toast{bottom:150px}
@@ -408,7 +409,7 @@ body{padding-bottom:0}
       <a href="#routines">الروتينات</a><a href="#shop">المنتجات</a><a href="#consult">استشارة مجانية</a><a href="#about">عنّي</a><a href="#delivery">التوصيل</a><a href="#contact">تواصلي معانا</a>
     </nav>
     <button class="menu" id="menu" aria-label="القائمة" aria-expanded="false">☰</button>
-    <button class="acctbtn" id="openAcct" aria-label="حسابي"><span id="acctLbl">سجّلي</span></button>
+    <button class="acctbtn" id="openAcct" aria-label="حسابي"><span aria-hidden="true">👤</span> <span id="acctLbl">سجّلي</span></button>
     <button class="cartbtn" id="openCart">السلة <span id="cartCount">0</span></button>
   </div>
 </header>
