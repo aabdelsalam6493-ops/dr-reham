@@ -3,7 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Dr. Reham Personal Care</title>
+<title>Dr. Reham Personal Care | عناية بالبشرة والشعر في حوش عيسى</title>
+<meta name="description" content="منتجات وروتينات عناية بالبشرة والشعر باختيار د. ريهام، مع استشارة مجانية وتوصيل داخل حوش عيسى والدفع كاش عند الاستلام.">
+<link rel="canonical" href="https://aabdelsalam6493-ops.github.io/dr-reham/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Dr. Reham Personal Care">
+<meta property="og:description" content="روتينات ومنتجات عناية باختيار صيدلانية، استشارة مجانية، وتوصيل داخل حوش عيسى.">
+<meta property="og:url" content="https://aabdelsalam6493-ops.github.io/dr-reham/">
+<meta property="og:locale" content="ar_EG">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237A4B47'/%3E%3Ctext x='50' y='68' font-size='58' text-anchor='middle' fill='%23FBF6F2' font-family='serif'%3ER%3C/text%3E%3C/svg%3E">
 <meta name="claude:search" content="An Arabic right-to-left light-themed website for a pharmacist-led personal care shop. Visitors pick ready-made care routines or single products, open product details in a bottom sheet, use a sticky cart bar with a free-delivery progress meter, take a step-by-step skin and hair consultation, and send the order or answers as one WhatsApp message with cash on delivery. Soft blush, beige and gold boutique look with a serif logo.">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -687,6 +695,7 @@ const NONE_FLAG = "ولا حاجة من دول";
 
 const MAX_PROMISE = 48;
 let products = PRODUCTS.filter(p=>!p.out).concat(PRODUCTS.filter(p=>p.out));
+let SHEET_OK = false; /* الطلب بيفتح بس لما منتجات الجدول الحقيقية تتحمّل */
 const $ = s => document.querySelector(s);
 const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const money = n => n.toLocaleString("en-US")+" "+CONFIG.currency;
@@ -699,7 +708,8 @@ const byId = id => products.find(p=>p.id===id);
 const rItems = r => r.items.map(byId).filter(Boolean);
 const rLead = r => Math.max(24,...rItems(r).map(p=>p.lead));
 const rFull = r => rItems(r).reduce((s,p)=>s+p.price,0);
-const lineOf = id => { const p=byId(id); if(p) return p; const r=ROUTINES.find(x=>x.id===id); return r&&rItems(r).length?{id:r.id,name:r.name,price:r.price,lead:rLead(r),routine:r}:null };
+const rOk = r => r.items.length && rItems(r).length===r.items.length && rItems(r).every(p=>!p.out);
+const lineOf = id => { const p=byId(id); if(p) return p; const r=ROUTINES.find(x=>x.id===id); return r&&rOk(r)?{id:r.id,name:r.name,price:r.price,lead:rLead(r),routine:r}:null };
 const leadText = h => h<=MAX_PROMISE ? "يوصلك خلال "+(h<=24?"24":"48")+" ساعة" : "بالطلب المسبق، خلال "+Math.ceil(h/24)+" أيام";
 const bottle = c => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="93" rx="26" ry="4" fill="#C9A66B" opacity=".3"/><rect x="30" y="30" width="40" height="62" rx="12" fill="${CAT_COL[c]||"#E8C4C0"}"/><rect x="38" y="14" width="24" height="18" rx="5" fill="#C9A66B"/><rect x="36" y="52" width="28" height="18" rx="4" fill="#fff" opacity=".8"/></svg>`;
 const pic = p => p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:bottle(p.cat);
@@ -707,12 +717,12 @@ const pic = p => p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:bottle(
 /* ===== toast ===== */
 let tT;
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>el.classList.remove("on"),2200)}
-function addToCart(id,n=1){{const p0=byId(id);if(p0&&p0.out){toast("المنتج ده خلصان حالياً");return}}cart[id]=(cart[id]||0)+n;save();render();const l=lineOf(id);toast("✓ اتضاف للسلة: "+(l?l.name:""))}
+function addToCart(id,n=1){if(!SHEET_OK){toast("لسه بنحمّل المنتجات الحقيقية، ثواني وجربي تاني");return}{const p0=byId(id);if(p0&&p0.out){toast("المنتج ده خلصان حالياً");return}}cart[id]=(cart[id]||0)+n;save();render();const l=lineOf(id);toast("✓ اتضاف للسلة: "+(l?l.name:""))}
 
 /* ===== العرض ===== */
 function renderRoutines(){
-  {const has=ROUTINES.some(r=>rItems(r).length);const sec=$("#routines");if(sec)sec.hidden=!has;document.querySelectorAll('a[href="#routines"],a[href="#heroShow"]').forEach(a=>a.setAttribute("href",has?"#routines":"#heroShow"))}
-  $("#rgrid").innerHTML = ROUTINES.filter(r=>rItems(r).length).map(r=>{const full=rFull(r);return `<article class="rt">
+  {const has=ROUTINES.some(rOk);const sec=$("#routines");if(sec)sec.hidden=!has;document.querySelectorAll('a[href="#routines"],a[href="#heroShow"]').forEach(a=>a.setAttribute("href",has?"#routines":"#heroShow"))}
+  $("#rgrid").innerHTML = ROUTINES.filter(rOk).map(r=>{const full=rFull(r);return `<article class="rt">
     ${r.tag?`<span class="tag">${esc(r.tag)}</span>`:""}
     <h3>${esc(r.name)}</h3><p>${esc(r.desc)}</p>
     <ol>${rItems(r).map((p,i)=>`<li><i>${i+1}</i><span dir="auto">${esc(p.name)}</span></li>`).join("")}</ol>
@@ -776,7 +786,7 @@ function renderCart(){
   $("#zoneNote").hidden = t.ship!==null;
   $("#eta").textContent = t.lines.length ? "التوصيل المتوقع: "+leadText(t.lead).replace("يوصلك ","")+" · ومعاه استشارة مجانية" : "";
   $("#cbCount").textContent = "السلة ("+t.n+" قطعة) • "+money(t.total);
-  $("#cbTotal").textContent = !t.z.home?"":t.free?"الشحن مجاني ✓":(CONFIG.freeDeliveryOver?"فاضل "+money(CONFIG.freeDeliveryOver-t.sub)+" على الشحن المجاني":"");
+  $("#cbTotal").textContent = !t.z.home?"":t.free?"الشحن مجاني ✓":(CONFIG.freeDeliveryOver?"فاضل "+money(Math.max(0,CONFIG.freeDeliveryOver-t.sub))+" على الشحن المجاني":"");
   const on = t.n>0; $("#cbar").classList.toggle("on",on); $("#cbar").setAttribute("aria-hidden",!on); document.body.classList.toggle("hasbar",on);
 }
 function openSheet(id){
@@ -917,14 +927,14 @@ $("#zone").addEventListener("change",renderCart);
 $("#form").addEventListener("submit",e=>{
   e.preventDefault();
   const t=totals(), name=$("#name").value.trim(), phone=$("#phone").value.trim(), addr=$("#addr").value.trim(), notes=$("#notes").value.trim();
-  const err = !t.lines.length?"السلة فاضية":!name?"اكتبي اسمك":!phone?"اكتبي رقم موبايلك عشان المندوب يكلمك":!phoneOk(phone)?"رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01":!addr?"اكتبي العنوان عشان نعرف نوصلك":"";
+  const err = !SHEET_OK?"المنتجات الحقيقية لسه ما اتحمّلتش، استني ثواني وجربي تاني":!t.lines.length?"السلة فاضية":!name?"اكتبي اسمك":!phone?"اكتبي رقم موبايلك عشان المندوب يكلمك":!phoneOk(phone)?"رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01":!addr?"اكتبي العنوان عشان نعرف نوصلك":"";
   $("#err").textContent = err; if(err) return;
   const L=["طلب جديد من موقع Dr. Reham",""];
   t.lines.forEach(l=>{L.push(`• ${l.p.name} × ${l.n} = ${l.p.price*l.n} ${CONFIG.currency}`);if(l.p.routine)rItems(l.p.routine).forEach(x=>L.push("   - "+x.name))});
   L.push("",`المنتجات: ${t.sub} ${CONFIG.currency}`,`منطقة التوصيل: ${t.z.name}`,`التوصيل: ${t.free?"مجاني":t.ship==null?"يتحدد بعد إرسال العنوان":t.ship+" "+CONFIG.currency}`,`الإجمالي: ${t.total} ${CONFIG.currency}${t.ship==null?" (من غير التوصيل)":""}`,"الدفع: كاش عند الاستلام",
     `التوصيل المتوقع: ${leadText(t.lead).replace("يوصلك ","")}`,"",`الاسم: ${name}`,`الموبايل: ${normPhone(phone)}`,`العنوان: ${addr}`);
   if(notes)L.push("ملاحظة / ميعاد: "+notes);
-  openRewards().filter(r=>r.choice).forEach(r=>{const p=r.code&&byId(r.code);L.push("",`🎁 مكافأتي (المستوى ${r.level}): ${r.choice==="half"?"خصم 50% على "+(p?p.name:r.code):"هدية مجانية"}`)});
+  openRewards().filter(r=>r.choice&&!r.reserved_order_id).slice(0,1).forEach(r=>{const p=r.code&&byId(r.code);L.push("",`🎁 مكافأتي (المستوى ${r.level}): ${r.choice==="half"?"خصم 50% على "+(p?p.name:r.code):"هدية مجانية"}`)});
   L.push("","عايزة الاستشارة المجانية مع الطلب ✔");
   logOrder(t);
   sendWA(L.join("\n"));
@@ -943,7 +953,7 @@ $("#feeFaq").textContent = "داخل حوش عيسى "+money(CONFIG.deliveryFee)
 fillZones();
 {const hl=CONFIG.hours.map(h=>h[1]?h[0]+" "+h[1]:h[0]).join("، ");document.querySelectorAll(".hrsTxt").forEach(e=>e.textContent=hl)}
 $("#hours").innerHTML = `<b style="color:var(--brown)">مواعيد الرد على واتساب</b>`+CONFIG.hours.map(h=>`<p><span>${esc(h[0])}</span><b>${esc(h[1])}</b></p>`).join("")+``;
-$("#socials").innerHTML = CONFIG.socials.filter(s=>s[1]).map(s=>`<a class="btn b2" href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join("");
+$("#socials").innerHTML = CONFIG.socials.filter(s=>/^https:\/\//i.test(s[1]||"")).map(s=>`<a class="btn b2" href="${esc(s[1])}" target="_blank" rel="noopener">${esc(s[0])}</a>`).join("");
 if(CONFIG.whatsapp){$("#waLink").href="https://wa.me/"+CONFIG.whatsapp;$("#waTxt").textContent="واتساب: +"+CONFIG.whatsapp}
 else{$("#waLink").removeAttribute("target");$("#waTxt").textContent="رقم واتساب هيتضاف هنا."}
 $("#offer").textContent=CONFIG.offerText||"";$("#offer").hidden=!CONFIG.offerText;
@@ -953,7 +963,7 @@ applyConfig();
 const N = v => { v=String(v??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[,،٬\s]/g,"").replace("٫","."); return +v||0 };
 const OUT = v => String(v??"").trim()==="خلصان";
 const YES = v => !["لا","no","0","false","مخفي","خلصان"].includes(String(v??"").trim().toLowerCase());
-function imgUrl(u){u=String(u||"").trim();const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/);return m?"https://drive.google.com/thumbnail?id="+m[1]+"&sz=w800":u}
+function imgUrl(u){u=String(u||"").trim();const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/);if(m)return "https://drive.google.com/thumbnail?id="+m[1]+"&sz=w800";return /^https:\/\//i.test(u)||/^images\/[\w.\-/]+$/.test(u)?u:""}
 function parseCSV(txt){const rows=[];let r=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c=='"'&&txt[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
 /* headers=1: جوجل ساعات بيدمج أول صفين في عنوان واحد لو سبناه يخمّن.
    ولو اسم التبويب غلط جوجل بيرجّع أول تبويب في الملف بدل ما يدي خطأ، فبنتأكد إن أول عنوان هو المتوقع وإلا نتجاهل التبويب ونسيب محتوى الموقع الأصلي. */
@@ -967,8 +977,10 @@ async function loadSheet(){
   if(!CONFIG.sheetId) return;
   const [pr,rt,st,rv] = await Promise.all(["المنتجات","الروتينات","الإعدادات","التقييمات"].map(n=>getTab(n).catch(()=>null)));
   if(pr && pr.length>1){
-    const list = pr.slice(1).filter(r=>r[0]&&r[1]&&(YES(r[8])||OUT(r[8]))).map(r=>({out:OUT(r[8]),id:r[0].trim(),name:r[1].trim(),cat:(r[2]||"أخرى").trim(),tag:(r[3]||"").trim(),price:N(r[4]),old:N(r[5]),lead:N(r[6])||24,img:imgUrl(r[7]),note:r[9]||"",forWho:r[10]||"",avoid:r[11]||"",how:r[12]||""}));
-    if(list.length){products=list.filter(p=>!p.out).concat(list.filter(p=>p.out));$("#sampleNote").hidden=true}
+    const seen=new Set();
+    const list = pr.slice(1).filter(r=>r[0]&&r[1]&&(YES(r[8])||OUT(r[8]))).map(r=>({out:OUT(r[8]),id:r[0].trim(),name:r[1].trim(),cat:(r[2]||"أخرى").trim(),tag:(r[3]||"").trim(),price:N(r[4]),old:N(r[5]),lead:N(r[6])||24,img:imgUrl(r[7]),note:r[9]||"",forWho:r[10]||"",avoid:r[11]||"",how:r[12]||""}))
+      .filter(p=>p.id&&!seen.has(p.id)&&seen.add(p.id)&&(p.out||p.price>0));
+    if(list.length){products=list.filter(p=>!p.out).concat(list.filter(p=>p.out));SHEET_OK=true;$("#sampleNote").hidden=true}
   }
   if(rt && rt.length>1){ROUTINES.length=0;rt.slice(1).filter(r=>r[0]&&r[1]&&YES(r[6])).forEach(r=>ROUTINES.push({id:r[0].trim(),name:r[1].trim(),tag:(r[2]||"").trim(),desc:r[3]||"",items:String(r[4]||"").split(/[,،\s]+/).filter(Boolean),price:N(r[5])}))}
   if(st && st.length>1){
@@ -985,7 +997,8 @@ async function loadSheet(){
     CONFIG.socials=[["فيسبوك",g("لينك فيسبوك")||""],["إنستجرام",g("لينك إنستجرام")||""]];
     if(g("إظهار آراء العميلات")!==undefined) SHOW_REVIEWS=String(g("إظهار آراء العميلات")).trim()==="نعم";
   }
-  if(rv && rv.length>1){REVIEWS.length=0;rv.slice(1).filter(r=>r[2]&&YES(r[3])).forEach(r=>REVIEWS.push({name:r[0]||"عميلة",stars:N(r[1])||5,text:r[2]}))}
+  if(rv && rv.length>1){REVIEWS.length=0;rv.slice(1).filter(r=>r[2]&&YES(r[3])).forEach(r=>REVIEWS.push({name:r[0]||"عميلة",stars:Math.min(5,Math.max(1,N(r[1])||5)),text:r[2]}))}
+  if(!SHEET_OK){const sn=$("#sampleNote");if(sn){sn.hidden=false;sn.textContent="مش قادرين نحمّل المنتجات الحقيقية دلوقتي، فالطلب واقف مؤقتًا. جربي تاني بعد شوية أو كلمينا واتساب."}}
 }
 /* ===== حساب العميلة: تسجيل سريع، المفضلة، بلغيني لما يرجع، ترشيحات ===== */
 const FAVS = "❤ المفضلة";
