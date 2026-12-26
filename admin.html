@@ -59,9 +59,13 @@ function pendingView(){
   return `<h2>🧾 طلبات مستنية تأكيد (${L.length})</h2>
   <p class="tiny">أول ما الطلب يتسلم ويتدفع دوسي "اتسلم"، وساعتها بس يتحسب في مشتريات العميلة. لو المبلغ اتغير عدّليه قبلها.</p>
   ${L.length?L.map(o=>`<div class="card"><b>${esc(o.name)}</b> · <span dir="ltr">${esc(o.phone)}</span> <span class="tiny">${dt(o.at)}</span>
+    ${o.account_pending?`<span class="tag pd">حساب جديد من الطلب – لسه ما اتفعّلش</span>`:o.guest?`<span class="tag no">طلب زائرة – محتاج ربط بالحساب</span>`:""}
     <p class="tiny" style="margin:4px 0">${itemsTxt(o.items)}</p>
+    ${o.zone||o.address?`<p class="tiny" style="margin:4px 0">${esc(o.zone||"")}${o.address?" · "+esc(o.address):""}${o.notes?" · ملاحظة: "+esc(o.notes):""}</p>`:""}
     <div class="row"><label class="tiny" for="t${o.id}">المبلغ</label><input class="tot" id="t${o.id}" type="number" inputmode="decimal" min="0" value="${Number(o.subtotal)}">
-    <button class="btn bw sm" data-ost="${o.id}:delivered">اتسلم ✓</button><button class="btn b2 sm" data-ost="${o.id}:cancelled">اتلغى</button></div></div>`).join(""):`<p class="tiny">مفيش طلبات مستنية.</p>`}`;
+    <button class="btn bw sm" data-ost="${o.id}:delivered">اتسلم ✓</button><button class="btn b2 sm" data-ost="${o.id}:cancelled">اتلغى</button>
+    ${o.account_pending?`<button class="btn b1 sm" data-activate="${esc(o.phone)}">تفعيل الحساب واتساب</button>`:""}
+    ${o.guest&&o.matched_customer_id?`<button class="btn b1 sm" data-link="${o.id}">ربط الطلب بالحساب</button>`:""}</div></div>`).join(""):`<p class="tiny">مفيش طلبات مستنية.</p>`}`;
 }
 function custView(){
   const L=CU.customers||[], step=Number(CU.step)||5000;
@@ -70,8 +74,9 @@ function custView(){
   <div class="row"><label class="tiny" for="step">المستوى كل</label><input class="tot" id="step" type="number" inputmode="numeric" min="100" value="${step}"><button class="btn b2 sm" id="saveStep">حفظ</button> <span class="tiny" id="smsg"></span></div></div>
   ${L.length?L.map(c=>{const l=c.loyalty||{},tot=Number(l.total)||0,lv=Number(l.level)||0,pct=Math.min(100,Math.round((tot-lv*step)/step*100));
     const open=(l.rewards||[]).filter(r=>!r.used_at),used=(l.rewards||[]).filter(r=>r.used_at);
-    return `<details class="cu" data-cu="${esc(c.id)}" ${OPEN.has(c.id)?"open":""}><summary><span><b>${esc(c.name)}</b>${c.is_admin?` <span class="tag no">حساب الإدارة</span>`:""}${open.length?` <span class="tag pd">🎁 ليها مكافأة</span>`:""}<br><span class="tiny">${lv?"المستوى "+lv+" · ":""}فاضل ${EGP(l.left)} للمستوى الجاي</span><div class="bar"><i style="width:${pct}%"></i></div></span><b class="t">${EGP(tot)}</b></summary>
-    <div class="in"><p class="tiny" style="margin:0"><span dir="ltr">${esc(c.phone)}</span>${c.area?" · "+esc(c.area):""} · مسجلة من ${dt(c.since)} · ${l.delivered_orders||0} طلب متسلم${Number(l.pending)?" · "+EGP(l.pending)+" مستني تأكيد":""}</p>
+    return `<details class="cu" data-cu="${esc(c.id)}" ${OPEN.has(c.id)?"open":""}><summary><span><b>${esc(c.name)}</b>${c.is_admin?` <span class="tag no">حساب الإدارة</span>`:""}${!c.is_admin&&!c.pin_set?` <span class="tag pd">لسه ما فعّلتش الحساب</span>`:""}${open.length?` <span class="tag pd">🎁 ليها مكافأة</span>`:""}<br><span class="tiny">${lv?"المستوى "+lv+" · ":""}فاضل ${EGP(l.left)} للمستوى الجاي</span><div class="bar"><i style="width:${pct}%"></i></div></span><b class="t">${EGP(tot)}</b></summary>
+    <div class="in"><p class="tiny" style="margin:0"><span dir="ltr">${esc(c.phone)}</span>${c.area?" · "+esc(c.area):""}${c.address?" · "+esc(c.address):""} · ${c.source==="checkout"?"الحساب اتعمل تلقائيًا من طلب":"مسجلة"} من ${dt(c.since)} · ${l.delivered_orders||0} طلب متسلم${Number(l.pending)?" · "+EGP(l.pending)+" مستني تأكيد":""}</p>
+    ${!c.is_admin&&!c.pin_set?`<div class="row"><button class="btn b1 sm" data-activate="${esc(c.phone)}">إرسال رقم التفعيل واتساب</button></div>`:""}
     ${(l.rewards||[]).length?`<h3 class="tiny" style="margin:10px 0 0;font-weight:700">المكافآت</h3>`+(l.rewards||[]).map(r=>`<div class="ln"><span>المستوى ${r.level}: ${r.choice==="half"?"خصم 50% على "+esc(pname(r.code)):r.choice==="gift"?"هدية مجانية":"لسه ما اختارتش"}${r.used_at?` <span class="tag ok">اتسلمت ${dt(r.used_at)}</span>`:""}</span>${r.used_at?`<button class="btn b2 sm" data-rw="${esc(c.id)}:${r.level}:0">تراجع</button>`:`<button class="btn bw sm" data-rw="${esc(c.id)}:${r.level}:1">سلمتها ✓</button>`}</div>`).join(""):""}
     <h3 class="tiny" style="margin:10px 0 0;font-weight:700">المنتجات اللي خدتها</h3>
     ${(c.products||[]).length?(c.products||[]).map(p=>`<div class="ln"><span>${esc(pname(p.code)||p.name)}</span><span class="tiny" style="flex:none">× ${p.qty} · ${EGP(p.amount)}</span></div>`).join(""):`<p class="tiny">لسه مفيش طلبات متسلمة.</p>`}
@@ -85,6 +90,7 @@ function loginView(err){
   <p class="err">${esc(err||"")}</p><button class="btn b1" id="go">دخول</button></div>`;
 }
 const waMsg=(name,code)=>`أهلاً ${name} 🌸\nالمنتج اللي طلبتي نبلغك بيه رجع متوفر في Dr. Reham:\n${pname(code)}\nتحبي نحجزهولك؟`;
+const welcomeMsg=(name,tempPin)=>`أهلاً ${name} 🌸\nتم إنشاء حسابك في Dr. Reham برقم موبايلك، وطلبك اتسجل عليه. مشترياتك المتسلمة هتتجمع في حسابك، وكل ${EGP(CU&&CU.step||5000)} مشتريات ليكي مكافأة 🎁\n\nرقم التفعيل المؤقت: ${tempPin}\nالرقم صالح 24 ساعة. ادخلي على الموقع https://dr-reham.vercel.app برقم موبايلك ورقم التفعيل، وبعدها اختاري رقم سري من 4 أرقام خاص بيكي.\n\nلو الرقم انتهى، ابعتي لنا هنا وهنبعت لك رقم جديد.`;
 const waLink=(phone,msg)=>"https://wa.me/2"+phone+"?text="+encodeURIComponent(msg);
 function costView(){
   if(!COSTS.length)return `<div class="card"><p class="tiny">مفيش أسعار تكلفة متسجلة.</p></div>`;
@@ -134,6 +140,11 @@ document.addEventListener("click",async e=>{
   else if(b.dataset.ost){const [id,st]=b.dataset.ost.split(":");const inp=$("#t"+id);const tot=st==="delivered"&&inp&&inp.value!==""?Number(inp.value):null;
     if(tot!==null&&!(tot>=0)){alert("اكتبي المبلغ صح");return}b.disabled=true;
     const r=await rpc("store_admin_order_status",{p_token:TOKEN,p_id:+id,p_status:st,p_total:tot}).catch(()=>null);if(r&&r.ok)load();else{b.disabled=false;alert("حصلت مشكلة، جربي تاني")}}
+  else if(b.dataset.activate){const phone=b.dataset.activate;const person=(CU.pending_orders||[]).find(o=>o.phone===phone)||(CU.customers||[]).find(c=>c.phone===phone);const name=person?person.name:"";const w=window.open("","_blank");b.disabled=true;
+    const r=await rpc("store_admin_reset_pin",{p_token:TOKEN,p_phone:phone}).catch(()=>null);b.disabled=false;
+    if(r&&r.done&&r.temp_pin){const url=waLink(phone,welcomeMsg(name,r.temp_pin));if(w)w.location.href=url;else alert("رقم التفعيل المؤقت: "+r.temp_pin+" — ابعتيه للعميلة على واتساب")}
+    else{if(w)w.close();alert("معرفناش نعمل رقم التفعيل، جربي تاني")}}
+  else if(b.dataset.link){b.disabled=true;const r=await rpc("store_admin_link_order",{p_token:TOKEN,p_order_id:+b.dataset.link}).catch(()=>null);if(r&&r.ok)load();else{b.disabled=false;alert("معرفناش نربط الطلب بالحساب")}}
   else if(b.dataset.rw){const [cid,lv,u]=b.dataset.rw.split(":");b.disabled=true;OPEN.add(cid);
     const r=await rpc("store_admin_reward_used",{p_token:TOKEN,p_customer:cid,p_level:+lv,p_used:u==="1"}).catch(()=>null);if(r&&r.ok)load();else{b.disabled=false;alert("حصلت مشكلة، جربي تاني")}}
   else if(b.id==="saveStep"){const v=Number($("#step").value);const r=await rpc("store_admin_set_step",{p_token:TOKEN,p_step:v}).catch(()=>null);if(r&&r.ok)load();else $("#smsg").textContent="اكتبي رقم من 100 لفوق"}

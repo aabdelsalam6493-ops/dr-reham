@@ -542,6 +542,7 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
       <div class="err" id="err"></div>
       <button class="btn bw" type="submit" id="sendBtn">إرسال الطلب على واتساب</button>
       <div class="tiny">الدفع كاش عند الاستلام. هنرد عليكي على واتساب نأكد الطلب والميعاد، <span class="hrsTxt"></span>.</div>
+      <div class="tiny" id="accountNote">بإرسال الطلب هنعملك حساب برقم موبايلك عشان طلباتك ومشترياتك تتجمع وتكسبي مكافآت. هنبعتلك رقم تفعيل مؤقت على واتساب عشان تختاري رقمك السري.</div>
     </div>
   </form>
 </div>
@@ -582,6 +583,15 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
     <div class="hdr"><b id="pvT" style="color:var(--brown)">الرسالة اللي هتتبعت</b><button class="x" data-close aria-label="إغلاق" style="margin-inline-start:auto">×</button></div>
     <div class="wbody"><p class="hint">رقم واتساب لسه متضافش في الإعدادات، فدي معاينة للرسالة اللي هتوصل لـ د. ريهام.</p><pre class="msg" id="pvMsg"></pre></div>
     <div class="wfoot"><button class="btn b1" id="pvCopy">نسخ الرسالة</button></div>
+  </div>
+</div>
+
+<div class="ov" id="orderDone" role="dialog" aria-modal="true" aria-labelledby="odT">
+  <div class="shade" data-close></div>
+  <div class="wz" style="height:auto;max-height:100%">
+    <div class="hdr"><b id="odT" style="color:var(--brown)">طلبك وحسابك 🌸</b><button class="x" data-close aria-label="إغلاق" style="margin-inline-start:auto">×</button></div>
+    <div class="wbody"><p class="hint" id="odBody"></p></div>
+    <div class="wfoot"><button class="btn bw" id="odWa">إرسال الطلب على واتساب</button></div>
   </div>
 </div>
 
@@ -774,6 +784,7 @@ function renderCart(){
     <div class="qty"><button type="button" data-dec="${esc(l.p.id)}" aria-label="أقل">−</button><span>${l.n}</span><button type="button" data-inc="${esc(l.p.id)}" aria-label="أكتر">+</button></div></div>`).join("")
     : `<p class="empty">السلة فاضية. ابدئي بروتين جاهز أو منتج.</p>`;
   $("#sumBox").hidden = !t.lines.length; $("#sendBtn").disabled = !t.lines.length;
+  $("#accountNote").hidden = !!ME;
   if(CONFIG.freeDeliveryOver && t.lines.length && t.z.home){
     const left=CONFIG.freeDeliveryOver-t.sub, pct=Math.min(100,Math.round(t.sub*100/CONFIG.freeDeliveryOver));
     $("#ship").innerHTML = (left>0?`فاضل <b>${money(left)}</b> وتاخدي شحن مجاني داخل حوش عيسى`:`<b>مبروك، الشحن مجاني على الأوردر ده</b>`)+`<div class="m"><span style="width:${pct}%"></span></div>`;
@@ -814,6 +825,7 @@ function sendWA(msg){
   if(!CONFIG.whatsapp){$("#pvMsg").textContent=msg;open("#preview");return}
   const a=document.createElement("a");a.href="https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg);a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();
 }
+let PENDING_WA_MSG="";
 const stack=[];
 function open(id){stack.push([id,document.activeElement]);$(id).classList.add("open");document.body.style.overflow="hidden"}
 function closeTop(){const s=stack.pop();if(!s)return;$(s[0]).classList.remove("open");if(!stack.length)document.body.style.overflow="";s[1]&&s[1].focus&&s[1].focus({preventScroll:true})}
@@ -918,13 +930,14 @@ document.addEventListener("click", e=>{
   else if("wizard" in b.dataset){if($("#sheet").classList.contains("open"))closeTop();if(!W||wSteps()[W.i].k==="done")wReset();open("#wizard");wRender();$("#wBody").focus()}
   else if(b.id==="menu"){const o=$("#nav").classList.toggle("open");b.setAttribute("aria-expanded",o)}
   else if(b.id==="pvCopy"){navigator.clipboard.writeText($("#pvMsg").textContent).then(()=>b.textContent="اتنسخت",()=>b.textContent="انسخيها يدوي")}
+  else if(b.id==="odWa"){sendWA(PENDING_WA_MSG||"")}
   else if(b.id==="rvPrev"||b.id==="rvNext"){const r=$("#rv");r.scrollBy({left:(b.id==="rvNext"?-1:1)*r.clientWidth*.8,behavior:"smooth"})}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTop()});
 $("#cartTitle").tabIndex=-1;
 $("#q").addEventListener("input",e=>{query=e.target.value;render()});
 $("#zone").addEventListener("change",renderCart);
-$("#form").addEventListener("submit",e=>{
+$("#form").addEventListener("submit",async e=>{
   e.preventDefault();
   const t=totals(), name=$("#name").value.trim(), phone=$("#phone").value.trim(), addr=$("#addr").value.trim(), notes=$("#notes").value.trim();
   const err = !SHEET_OK?"المنتجات الحقيقية لسه ما اتحمّلتش، استني ثواني وجربي تاني":!t.lines.length?"السلة فاضية":!name?"اكتبي اسمك":!phone?"اكتبي رقم موبايلك عشان المندوب يكلمك":!phoneOk(phone)?"رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01":!addr?"اكتبي العنوان عشان نعرف نوصلك":"";
@@ -935,9 +948,30 @@ $("#form").addEventListener("submit",e=>{
     `التوصيل المتوقع: ${leadText(t.lead).replace("يوصلك ","")}`,"",`الاسم: ${name}`,`الموبايل: ${normPhone(phone)}`,`العنوان: ${addr}`);
   if(notes)L.push("ملاحظة / ميعاد: "+notes);
   openRewards().filter(r=>r.choice&&!r.reserved_order_id).slice(0,1).forEach(r=>{const p=r.code&&byId(r.code);L.push("",`🎁 مكافأتي (المستوى ${r.level}): ${r.choice==="half"?"خصم 50% على "+(p?p.name:r.code):"هدية مجانية"}`)});
+  if(TOKEN&&ME){L.push("","عايزة الاستشارة المجانية مع الطلب ✔");logOrder(t);sendWA(L.join("\n"));return}
+  const btn=$("#sendBtn"), oldTxt=btn.textContent;
+  btn.disabled=true;btn.textContent="بنجهز طلبك وحسابك...";
+  let status="failed";
+  try{
+    const items=[];
+    t.lines.forEach(l=>{if(l.p.routine)rItems(l.p.routine).forEach(x=>items.push({code:x.id,qty:l.n}));else items.push({code:l.p.id,qty:l.n})});
+    const r=await rpc("store_guest_checkout",{p_name:name,p_phone:normPhone(phone),p_zone:t.z.name,p_address:addr,p_notes:notes||null,p_items:items});
+    if(r&&r.ok)status=r.account_status||"created";
+  }catch(_){}
+  btn.disabled=false;btn.textContent=oldTxt;
+  GUEST={name,phone:normPhone(phone)};LS("drreham-guest",GUEST);
+  if(status==="created"||status==="pending_existing"){
+    L.push("","تم إنشاء حساب ليا برقم الموبايل ده عشان مشترياتي تتجمع، ومستنية رقم التفعيل المؤقت على واتساب عشان أختار الرقم السري.");
+    $("#odBody").textContent=(status==="created"?"عملنا لك حساب برقم موبايلك وسجلنا طلبك عليه. ":"طلبك اتسجل على حسابك اللي اتعمل من طلب قبل كده. ")+"مشترياتك المتسلمة هتتجمع في الحساب وتكسبي بيها مكافآت. هنبعتلك رقم تفعيل مؤقت على واتساب بعد تأكيد الطلب، تدخلي بيه على الموقع وتختاري رقم سري من 4 أرقام. كمّلي دلوقتي إرسال الطلب على واتساب عشان نأكده معاكي.";
+  }else if(status==="existing_account"){
+    L.push("","عندي حساب برقم الموبايل ده، وعايزة الطلب يتربط بحسابي بعد تأكيده.");
+    $("#odBody").textContent="لقينا حساب مسجل برقم موبايلك وسجلنا طلبك. بعد ما نأكد الطلب معاكي على واتساب هنربطه بحسابك عشان مشترياتك ومكافآتك تتجمع. كمّلي دلوقتي إرسال الطلب على واتساب.";
+  }else{
+    $("#odBody").textContent="معرفناش نسجل الحساب تلقائيًا دلوقتي، بس طلبك جاهز. كمّلي إرساله على واتساب وهنساعدك في إنشاء الحساب وتفعيله.";
+  }
   L.push("","عايزة الاستشارة المجانية مع الطلب ✔");
-  logOrder(t);
-  sendWA(L.join("\n"));
+  PENDING_WA_MSG=L.join("\n");
+  open("#orderDone");
 });
 /* الأقسام اللاصقة: ظل خفيف لما تلزق */
 {const pl=$("#pills");const io=new IntersectionObserver(([en])=>pl.classList.toggle("stuck",en.intersectionRatio<1&&en.boundingClientRect.top<80),{threshold:[1],rootMargin:"-65px 0px 0px 0px"});io.observe(pl)}
