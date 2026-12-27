@@ -27,6 +27,16 @@ details.cu summary span{flex:1;min-width:0}details.cu summary b.t{color:var(--br
 .tot{width:110px;min-height:40px;border-radius:10px;border:1px solid var(--line);padding:0 8px;font-size:16px;direction:ltr}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.sm{min-height:38px;padding:0 12px;font-size:14px}
 .pd{background:#FBF1DE;color:var(--golddk)}.err{color:#C0392B;font-weight:500}
+
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.pgrid .full{grid-column:1/-1}
+.prow{display:flex;gap:10px;align-items:center;border-top:1px dashed var(--line);padding:10px 0}
+.prow img,.pthumb{width:54px;height:54px;object-fit:contain;border-radius:12px;background:var(--blush2);flex:none}
+.prow .grow{flex:1;min-width:0}.prow b{display:block;overflow-wrap:anywhere}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}.filters .f{margin:0}
+label.fl{display:block;font-size:14px;font-weight:700;color:var(--brown)}label.fl .f{font-weight:400}
+textarea.f{min-height:76px;resize:vertical}.danger{background:#B3261E;color:#fff}
+.chk{display:flex;gap:8px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin:4px 0}
+@media(max-width:620px){.pgrid,.filters{grid-template-columns:1fr}.prow{align-items:flex-start;flex-wrap:wrap}.prow .row{margin-top:4px;width:100%}}
 </style>
 </head>
 <body>
@@ -41,13 +51,17 @@ const SHEET="1sD4AOZBEn8FyLtBgSimbG_21Vf7r3cGWjQT4zNBweew";
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const normPhone=p=>String(p??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/\D/g,"").replace(/^0020(?=1)/,"0").replace(/^20(?=1)/,"0").replace(/^1/,"01");
-let TOKEN=null,ME=null,DATA=null,PROD={},COSTS=[],CU=null,OPEN=new Set();
+let TOKEN=null,ME=null,DATA=null,PROD={},COSTS=[],CU=null,OPEN=new Set(),PADM=[],RADM=[],EDIT=null,REDIT=null,PF={q:'',st:'',cat:''};
 try{TOKEN=localStorage.getItem("drreham-token")}catch(e){}
 async function rpc(fn,args){const r=await fetch(DB.url+"/rest/v1/rpc/"+fn,{method:"POST",headers:{"apikey":DB.key,"Content-Type":"application/json"},body:JSON.stringify(args||{})});if(!r.ok)throw new Error("net");const t=await r.text();return t?JSON.parse(t):null}
 function parseCSV(txt){const rows=[];let r=[],f="",q=false;for(let i=0;i<txt.length;i++){const c=txt[i];if(q){if(c=='"'&&txt[i+1]=='"'){f+='"';i++}else if(c=='"')q=false;else f+=c}else if(c=='"')q=true;else if(c==","){r.push(f);f=""}else if(c=="\n"){r.push(f);rows.push(r);r=[];f=""}else if(c!="\r")f+=c}if(f||r.length){r.push(f);rows.push(r)}return rows}
-async function loadProducts(){
-  try{const t=await (await fetch("https://docs.google.com/spreadsheets/d/"+SHEET+"/gviz/tq?tqx=out:csv&headers=1&sheet="+encodeURIComponent("المنتجات"),{cache:"no-store"})).text();
-    parseCSV(t.replace(/^﻿/,"")).slice(1).forEach(r=>{if(r[0])PROD[r[0].trim()]={name:r[1],price:parseFloat(r[4])||0,avail:String(r[8]||"").trim()}})}catch(e){}
+const imgUrl=u=>{u=String(u||"").trim();const m=u.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([\w-]+)/);if(m)return "https://drive.google.com/thumbnail?id="+m[1]+"&sz=w800";return /^https:\/\//i.test(u)||/^images\/[\w.\-/]+$/.test(u)?u:""};
+async function loadProductsAdmin(){
+  const r=await rpc("store_product_admin_list",{p_token:TOKEN}).catch(()=>null);
+  if(!r||r.error)return false;
+  PADM=r.products||[];RADM=r.routines||[];PROD={};
+  PADM.forEach(x=>{PROD[x.code]={name:x.name,price:Number(x.price)||0,avail:x.status==="available"?"نعم":x.status==="out"?"خلصان":"لا"}});
+  return true;
 }
 const pname=c=>PROD[c]?PROD[c].name:c;
 const EGP=n=>Number(n||0).toLocaleString("en-US")+" ج";
@@ -85,8 +99,8 @@ function custView(){
 }
 const back=c=>PROD[c]&&!["لا","خلصان","مخفي","no","0","false"].includes(PROD[c].avail.toLowerCase());
 function loginView(err){
-  $("#app").innerHTML=`<div class="card"><p class="tiny">ادخلي برقم الموبايل والرقم السري بتوع حساب الإدارة على الموقع.</p>
-  <input class="f" id="ph" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"><input class="f" id="pin" type="password" inputmode="numeric" maxlength="4" dir="ltr" placeholder="••••">
+  $("#app").innerHTML=`<div class="card"><p class="tiny">ادخلي برقم الموبايل والرقم السري بتوع حساب الإدارة أو حساب إدارة المنتجات.</p>
+  <input class="f" id="ph" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"><input class="f" id="pin" type="password" inputmode="numeric" maxlength="6" dir="ltr" placeholder="••••">
   <p class="err">${esc(err||"")}</p><button class="btn b1" id="go">دخول</button></div>`;
 }
 const waMsg=(name,code)=>`أهلاً ${name} 🌸\nالمنتج اللي طلبتي نبلغك بيه رجع متوفر في Dr. Reham:\n${pname(code)}\nتحبي نحجزهولك؟`;
@@ -100,10 +114,106 @@ function costView(){
   return `<div class="card" style="overflow-x:auto"><p class="tiny">التكلفة = سعر فارما أوفرسيز في السلة، آخر مراجعة ${last?new Date(last).toLocaleDateString("ar-EG",{day:"numeric",month:"long"}):""}. الأحمر = ربح أقل من 15%.</p>
   <table class="ct"><tr><th>الكود</th><th>المنتج</th><th>التكلفة</th><th>سعر البيع</th><th>الربح</th></tr>${rows}</table></div>`;
 }
+
+const PST={available:["متاح","ok"],out:["خلصان","pd"],hidden:["مخفي","no"],deleted:["محذوف","no"]};
+const isFullAdmin=()=>!!(ME&&ME.is_admin);
+function productEditor(x){
+  const p=x||{code:"",name:"",brand:"",size:"",category:"العناية بالبشرة",tag:"",price:"",old_price:"",lead_hours:48,image:"",status:"available",brief:"",opinion:"",for_who:"",avoid:"",how:"",sort_order:""};
+  const cats=[...new Set(PADM.map(y=>y.category).filter(Boolean))];
+  const inRoutine=id=>RADM.some(r=>r.id===id&&(r.items||[]).includes(p.code));
+  return `<div class="card" id="pEditor"><h3 style="margin:0 0 8px;color:var(--brown)">${x?"تعديل منتج "+esc(p.code):"إضافة منتج جديد"}</h3>
+  <div class="pgrid">
+    <label class="fl">الكود<input class="f" id="pf_code" dir="ltr" value="${esc(p.code)}" ${x?"disabled":""} placeholder="سيبيه فاضي وهيتعمل P جديد"></label>
+    <label class="fl">الحالة<select class="f" id="pf_status">${["available","out","hidden"].map(v=>`<option value="${v}" ${p.status===v?"selected":""}>${PST[v][0]}</option>`).join("")}</select></label>
+    <label class="fl full">اسم المنتج بالحجم والعبوة<input class="f" id="pf_name" dir="auto" value="${esc(p.name)}" placeholder="مثال: Bobai Sunscreen Gel 50 ml"></label>
+    <label class="fl">البراند<input class="f" id="pf_brand" dir="auto" value="${esc(p.brand||"")}"></label>
+    <label class="fl">الحجم<input class="f" id="pf_size" dir="auto" value="${esc(p.size||"")}" placeholder="50 ml"></label>
+    <label class="fl">القسم<input class="f" id="pf_category" list="catList" value="${esc(p.category||"")}"><datalist id="catList">${cats.map(c=>`<option value="${esc(c)}">`).join("")}</datalist></label>
+    <label class="fl">الاحتياج / التاج<input class="f" id="pf_tag" value="${esc(p.tag||"")}" placeholder="غسول، بشرة دهنية..."></label>
+    <label class="fl">سعر البيع<input class="f" id="pf_price" type="number" inputmode="decimal" min="0" step="any" dir="ltr" value="${esc(p.price)}"></label>
+    <label class="fl">السعر قبل الخصم<input class="f" id="pf_old" type="number" inputmode="decimal" min="0" step="any" dir="ltr" value="${esc(p.old_price||"")}" placeholder="فاضي لو مفيش خصم"></label>
+    <label class="fl">ساعات التوريد<input class="f" id="pf_lead" type="number" inputmode="numeric" min="1" max="720" dir="ltr" value="${esc(p.lead_hours||48)}"></label>
+    <label class="fl">ترتيب الظهور<input class="f" id="pf_sort" type="number" inputmode="numeric" dir="ltr" value="${esc(p.sort_order??"")}" placeholder="اختياري"></label>
+    <label class="fl full">رابط الصورة أو اسمها<input class="f" id="pf_image" dir="ltr" value="${esc(p.image||"")}" placeholder="images/P157.webp أو https://..."></label>
+    <div class="full row"><img id="pf_preview" class="pthumb" alt="" src="${esc(imgUrl(p.image))}" ${imgUrl(p.image)?"":"hidden"}><span class="tiny">الصورة لازم تكون نضيفة ومطابقة للحجم والعبوة.</span></div>
+    <label class="fl full">نبذة قصيرة<textarea class="f" id="pf_brief">${esc(p.brief||"")}</textarea></label>
+    <label class="fl full">رأي د. ريهام<textarea class="f" id="pf_opinion">${esc(p.opinion||"")}</textarea></label>
+    <label class="fl full">مناسب لمين<textarea class="f" id="pf_for">${esc(p.for_who||"")}</textarea></label>
+    <label class="fl full">مين يتجنبه<textarea class="f" id="pf_avoid">${esc(p.avoid||"")}</textarea></label>
+    <label class="fl full">طريقة الاستخدام<textarea class="f" id="pf_how">${esc(p.how||"")}</textarea></label>
+  </div>
+  <h3 class="tiny" style="font-weight:700">الروتينات اللي المنتج داخل فيها</h3>
+  ${RADM.filter(r=>!r.deleted_at).length?RADM.filter(r=>!r.deleted_at).map(r=>`<label class="chk"><input type="checkbox" class="pf_routine" value="${esc(r.id)}" ${inRoutine(r.id)?"checked":""}><span>${esc(r.name)} <span class="tiny">(${esc(r.id)})</span></span></label>`).join(""):`<p class="tiny">مفيش روتينات لسه.</p>`}
+  <div class="row"><button class="btn b1" id="pSave">حفظ المنتج</button><button class="btn b2" id="pCancel">إلغاء</button><span class="tiny" id="pMsg"></span></div></div>`;
+}
+function productRows(){
+  const q=PF.q.trim().toLowerCase(),st=PF.st,cat=PF.cat;
+  const list=PADM.filter(p=>(!st||p.status===st)&&(!cat||p.category===cat)&&(!q||[p.code,p.name,p.brand,p.size,p.category,p.tag].join(" ").toLowerCase().includes(q)));
+  return `<p class="tiny">${list.length} منتج</p>`+(list.length?list.map(p=>`<div class="prow">
+    ${imgUrl(p.image)?`<img src="${esc(imgUrl(p.image))}" alt="" loading="lazy">`:`<div class="pthumb"></div>`}
+    <div class="grow"><b dir="auto">${esc(p.name)}</b><span class="tiny">${esc(p.code)} · ${esc(p.category)}${p.tag?" · "+esc(p.tag):""}</span><br>
+    <span class="tag ${PST[p.status][1]}">${PST[p.status][0]}</span> <b>${EGP(p.price)}</b>${Number(p.old_price)>Number(p.price)?` <s class="tiny">${EGP(p.old_price)}</s>`:""}</div>
+    <div class="row">${p.status==="deleted"?`<button class="btn bw sm" data-prestore="${esc(p.code)}">استرجاع مخفي</button>`:`<button class="btn b2 sm" data-pedit="${esc(p.code)}">تعديل</button><button class="btn danger sm" data-pdelete="${esc(p.code)}">حذف</button>`}</div>
+  </div>`).join(""):`<p class="tiny">مفيش منتجات مطابقة.</p>`);
+}
+function routineEditor(x){
+  const r=x||{id:"",name:"",tag:"",description:"",items:[],price:"",visible:true,sort_order:""};
+  return `<div class="card" id="rEditor"><h3 style="margin:0 0 8px;color:var(--brown)">${x?"تعديل روتين "+esc(r.id):"إضافة روتين"}</h3><div class="pgrid">
+  <label class="fl">الكود<input class="f" id="rf_id" dir="ltr" value="${esc(r.id)}" ${x?"disabled":""} placeholder="سيبيه فاضي وهيتعمل تلقائي"></label>
+  <label class="fl">ظاهر؟<select class="f" id="rf_visible"><option value="1" ${r.visible?"selected":""}>نعم</option><option value="0" ${!r.visible?"selected":""}>لا</option></select></label>
+  <label class="fl full">اسم الروتين<input class="f" id="rf_name" value="${esc(r.name)}"></label>
+  <label class="fl">الشارة<input class="f" id="rf_tag" value="${esc(r.tag||"")}"></label>
+  <label class="fl">سعر الروتين<input class="f" id="rf_price" type="number" inputmode="decimal" min="0" step="any" dir="ltr" value="${esc(r.price)}"></label>
+  <label class="fl full">وصف قصير<textarea class="f" id="rf_desc">${esc(r.description||"")}</textarea></label>
+  <label class="fl">ترتيب الظهور<input class="f" id="rf_sort" type="number" inputmode="numeric" dir="ltr" value="${esc(r.sort_order??"")}"></label>
+  <label class="fl full">أكواد المنتجات بالترتيب<input class="f" id="rf_items" dir="ltr" value="${esc((r.items||[]).join(", "))}" placeholder="P001, P005, P008"></label>
+  </div><div class="row"><button class="btn b1" id="rSave">حفظ الروتين</button><button class="btn b2" id="rCancel">إلغاء</button><span class="tiny" id="rMsg"></span></div></div>`;
+}
+function productView(){
+  const cats=[...new Set(PADM.map(p=>p.category).filter(Boolean))].sort();
+  return `<h2>🛍️ إدارة المنتجات</h2>
+  <div class="card"><p class="tiny" style="margin-top:0">الإضافة والتعديل والحذف من هنا بتظهر على الموقع وبتتزامن مع أسعار الطلبات على طول. الحذف إخفاء آمن قابل للاسترجاع، ومش بيكسر الطلبات القديمة.</p>
+  <div class="filters"><input class="f" id="pSearch" type="search" placeholder="دوّري بالاسم أو الكود أو البراند" value="${esc(PF.q)}">
+  <select class="f" id="pStatus"><option value="">كل الحالات</option>${Object.entries(PST).map(([v,t])=>`<option value="${v}" ${PF.st===v?"selected":""}>${t[0]}</option>`).join("")}</select>
+  <select class="f" id="pCat"><option value="">كل الأقسام</option>${cats.map(c=>`<option ${PF.cat===c?"selected":""}>${esc(c)}</option>`).join("")}</select></div>
+  <div class="row"><button class="btn b1" id="pAdd">+ إضافة منتج</button><span class="tiny" id="pTopMsg"></span></div>
+  <div id="pEditorBox">${EDIT!==null?productEditor(EDIT==="new"?null:PADM.find(p=>p.code===EDIT)):""}</div>
+  <div id="pList">${productRows()}</div></div>
+  <h2>🧴 الروتينات</h2><div class="card">
+  <div class="row" style="margin-top:0"><button class="btn b2" id="rAdd">+ إضافة روتين</button></div>
+  <div id="rEditorBox">${REDIT!==null?routineEditor(REDIT==="new"?null:RADM.find(r=>r.id===REDIT)):""}</div>
+  ${RADM.length?RADM.map(r=>`<div class="prow"><div class="grow"><b>${esc(r.name)}</b><span class="tiny">${esc(r.id)} · ${esc((r.items||[]).join(", "))||"من غير منتجات"}</span><br><span class="tag ${r.deleted_at?"no":r.visible?"ok":"no"}">${r.deleted_at?"محذوف":r.visible?"ظاهر":"مخفي"}</span> <b>${EGP(r.price)}</b></div><div class="row">${r.deleted_at?`<button class="btn bw sm" data-rrestore="${esc(r.id)}">استرجاع مخفي</button>`:`<button class="btn b2 sm" data-redit="${esc(r.id)}">تعديل</button><button class="btn danger sm" data-rdelete="${esc(r.id)}">حذف</button>`}</div></div>`).join(""):`<p class="tiny">مفيش روتينات لسه.</p>`}
+  </div>`;
+}
+function accessView(){
+  const managers=(DATA&&DATA.product_managers)||[];
+  return `<h2>🔐 دخول إدارة المنتجات</h2><div class="card">
+  <p class="tiny" style="margin-top:0">الحساب ده يقدر يضيف ويعدّل ويحذف المنتجات والروتينات بس، ومش بيشوف التكاليف أو العملاء أو الطلبات. لو الحساب موجود على الموقع بنفس الرقم، صلاحيته هتتفعّل ورقمه السري هيفضل زي ما هو. لو مش موجود، هيتعمل رقم تفعيل مؤقت صالح 24 ساعة.</p>
+  ${managers.length?managers.map(m=>`<div class="who"><span><b>${esc(m.name)}</b> · <span dir="ltr">${esc(m.phone)}</span>${m.must_change_pin?` <span class="tag pd">لسه ما غيّرتش الرقم المؤقت</span>`:""}</span><button class="btn b2 sm" data-revoke="${esc(m.phone)}">إلغاء الصلاحية</button></div>`).join(""):`<p class="tiny">مفيش حساب إدارة منتجات مفعّل لسه.</p>`}
+  <div class="pgrid"><label class="fl">الاسم<input class="f" id="pmName" value="د. ريهام"></label>
+  <label class="fl">رقم الموبايل<input class="f" id="pmPhone" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"></label></div>
+  <div class="row"><button class="btn b1" id="pmGrant">تفعيل دخول إدارة المنتجات</button><span class="tiny" id="pmMsg"></span></div></div>`;
+}
+function changePinView(err){
+  $("#app").innerHTML=`<div class="card"><h2 style="margin-top:0">اختاري رقم سري جديد</h2>
+  <p class="tiny">ده أول دخول بالرقم المؤقت. اكتبيه، وبعدين اختاري رقم سري من 4 أرقام خاص بيكي.</p>
+  <label class="fl">الرقم المؤقت<input class="f" id="oldPin" type="password" inputmode="numeric" maxlength="6" dir="ltr"></label>
+  <label class="fl">الرقم السري الجديد<input class="f" id="newPin" type="password" inputmode="numeric" maxlength="4" dir="ltr"></label>
+  <label class="fl">تأكيد الرقم الجديد<input class="f" id="newPin2" type="password" inputmode="numeric" maxlength="4" dir="ltr"></label>
+  <p class="err">${esc(err||"")}</p><button class="btn b1" id="changePin">حفظ والدخول</button></div>`;
+}
+
 function view(){
+  if(!isFullAdmin()){
+    $("#app").innerHTML=`<div class="card"><b>أهلاً ${esc(ME.name)}</b><p class="tiny" style="margin:4px 0 0">حسابك مفعّل لإدارة المنتجات والروتينات بس.</p></div>${productView()}
+    <p class="tiny" style="margin-top:20px"><a href="./">الرجوع للموقع</a> · <button class="btn b2" id="out" style="min-height:36px">خروج</button></p>`;
+    return;
+  }
   const d=DATA;
   $("#app").innerHTML=`<div class="stats"><div><b>${d.customers}</b>عميلة مسجلة</div><div><b>${d.new_7d}</b>جديد في 7 أيام</div><div><b>${d.orders_30d}</b>طلب في 30 يوم</div></div>
   ${CU?pendingView()+custView():""}
+  ${productView()}
+  ${accessView()}
   <h2>🔔 مستنيين منتجات ترجع (${d.requests.reduce((s,r)=>s+r.n,0)})</h2>
   ${d.requests.length?d.requests.map(r=>`<div class="card"><b>${esc(pname(r.code))}</b> <span class="tiny">(${esc(r.code)})</span>
     <span class="tag ${back(r.code)?"ok":"no"}">${back(r.code)?"رجع متوفر، بلغيهم":"لسه خلصان، وفّريه"}</span>
@@ -118,19 +228,28 @@ function view(){
   <div class="card"><p class="tiny">اكتبي رقمها وهيطلع لك رقم سري مؤقت من 6 أرقام صالح 24 ساعة. ابعتيه لها على واتساب، وهي تدخل بيه وتختار رقم سري جديد. المفضلة وطلباتها بتفضل زي ما هي.</p>
   <input class="f" id="rph" type="tel" inputmode="tel" dir="ltr" placeholder="01xxxxxxxxx"><button class="btn b2" id="reset">عمل رقم سري مؤقت</button> <span id="rmsg" class="tiny"></span></div>
   <h2>مزامنة أسعار الكتالوج</h2>
-  <div class="card"><p class="tiny">بعد أي تعديل أسعار أو منتجات في الجدول، دوسي هنا عشان الأسعار اللي بتتسجل مع الطلبات تبقى من الجدول نفسه مش من موبايل العميلة.</p>
-  <button class="btn b2" id="syncCat">مزامنة الأسعار من الجدول</button> <span id="cmsg" class="tiny"></span></div>
+  <div class="card"><p class="tiny">تعديلات المنتجات من اللوحة بتتزامن تلقائيًا. الزر ده لإعادة مزامنة أسعار الطلبات من قاعدة بيانات المنتجات عند الحاجة.</p>
+  <button class="btn b2" id="syncCat">مزامنة الأسعار من المنتجات</button> <span id="cmsg" class="tiny"></span></div>
   <p class="tiny" style="margin-top:20px"><a href="./">الرجوع للموقع</a> · <button class="btn b2" id="out" style="min-height:36px">خروج</button></p>`;
 }
 async function load(){
   if(!TOKEN){loginView();return}
-  const r=await rpc("store_admin_overview",{p_token:TOKEN}).catch(()=>null);
-  if(!r||r.error){loginView(r&&r.error==="auth"?"الحساب ده مش حساب إدارة، أو محتاجة تدخلي تاني.":"حصلت مشكلة في الاتصال.");return}
-  const c=await rpc("store_admin_costs",{p_token:TOKEN}).catch(()=>null);
-  COSTS=c&&c.costs?c.costs:[];
-  const cu=await rpc("store_admin_customers",{p_token:TOKEN}).catch(()=>null);
-  CU=cu&&!cu.error?cu:null;
-  DATA=r;view();
+  const me=await rpc("store_me",{p_token:TOKEN}).catch(()=>null);
+  if(!me||me.error||!me.me){TOKEN=null;try{localStorage.removeItem("drreham-token")}catch(e){}loginView("محتاجة تدخلي تاني.");return}
+  ME=me.me;
+  if(ME.must_change_pin){changePinView();return}
+  if(!ME.is_admin&&!ME.can_manage_products){loginView("الحساب ده مش مفعّل لإدارة المنتجات.");return}
+  if(!(await loadProductsAdmin())){loginView("حصلت مشكلة في تحميل المنتجات.");return}
+  if(ME.is_admin){
+    const r=await rpc("store_admin_overview",{p_token:TOKEN}).catch(()=>null);
+    if(!r||r.error){loginView("الحساب ده مش حساب إدارة كاملة، أو محتاجة تدخلي تاني.");return}
+    const c=await rpc("store_admin_costs",{p_token:TOKEN}).catch(()=>null);
+    COSTS=c&&c.costs?c.costs:[];
+    const cu=await rpc("store_admin_customers",{p_token:TOKEN}).catch(()=>null);
+    CU=cu&&!cu.error?cu:null;
+    DATA=r;
+  }
+  view();
 }
 document.addEventListener("click",async e=>{
   const b=e.target.closest("button");if(!b)return;
@@ -150,13 +269,86 @@ document.addEventListener("click",async e=>{
   else if(b.id==="saveStep"){const v=Number($("#step").value);const r=await rpc("store_admin_set_step",{p_token:TOKEN,p_step:v}).catch(()=>null);if(r&&r.ok)load();else $("#smsg").textContent="اكتبي رقم من 100 لفوق"}
   else if(b.dataset.done){const r=await rpc("store_admin_mark_notified",{p_token:TOKEN,p_code:b.dataset.done}).catch(()=>null);if(r&&!r.error)load()}
   else if(b.id==="reset"){const ph=normPhone($("#rph").value);const r=await rpc("store_admin_reset_pin",{p_token:TOKEN,p_phone:ph}).catch(()=>null);$("#rmsg").textContent=r&&r.done&&r.temp_pin?("الرقم المؤقت: "+r.temp_pin+" — صالح 24 ساعة، ابعتيه للعميلة على واتساب"):r&&r.done?"تم":"الرقم ده مش لاقيينه"}
-  else if(b.id==="syncCat"){b.disabled=true;await loadProducts();const items=Object.entries(PROD).filter(([code,p])=>p.name).map(([code,p])=>({code,name:p.name,price:p.price}));
-    const r=await rpc("store_admin_sync_catalogue",{p_token:TOKEN,p_items:items}).catch(()=>null);b.disabled=false;
-    $("#cmsg").textContent=r&&r.ok?("اتزامن "+r.items+" منتج ✓"):"حصلت مشكلة، جربي تاني"}
+  else if(b.id==="syncCat"){b.disabled=true;
+    const r=await rpc("store_admin_sync_catalogue",{p_token:TOKEN,p_items:null}).catch(()=>null);b.disabled=false;
+    $("#cmsg").textContent=r&&r.ok?("اتزامن "+r.items+" منتج متاح ✓"):"حصلت مشكلة، جربي تاني"}
+  else if(b.id==="changePin"){
+    const oldPin=$("#oldPin").value.trim(),newPin=$("#newPin").value.trim(),newPin2=$("#newPin2").value.trim();
+    if(!/^[0-9]{4}$/.test(newPin)){changePinView("الرقم الجديد لازم يكون 4 أرقام.");return}
+    if(newPin!==newPin2){changePinView("تأكيد الرقم الجديد مش مطابق.");return}
+    b.disabled=true;const r=await rpc("store_change_pin",{p_token:TOKEN,p_old:oldPin,p_new:newPin}).catch(()=>null);
+    if(r&&r.ok){ME=r.me;load()}else changePinView(r&&r.error==="same_pin"?"اختاري رقم مختلف عن المؤقت.":"الرقم المؤقت غلط أو انتهى.");
+  }
+  else if(b.id==="pAdd"){EDIT="new";view();$("#pEditor")?.scrollIntoView({behavior:"smooth"})}
+  else if(b.dataset.pedit){EDIT=b.dataset.pedit;view();$("#pEditor")?.scrollIntoView({behavior:"smooth"})}
+  else if(b.id==="pCancel"){EDIT=null;view()}
+  else if(b.id==="pSave"){
+    const product={code:$("#pf_code").value.trim(),name:$("#pf_name").value.trim(),brand:$("#pf_brand").value.trim(),size:$("#pf_size").value.trim(),
+      category:$("#pf_category").value.trim(),tag:$("#pf_tag").value.trim(),price:Number($("#pf_price").value),old_price:Number($("#pf_old").value||0),
+      lead_hours:Number($("#pf_lead").value||48),image:$("#pf_image").value.trim(),status:$("#pf_status").value,
+      brief:$("#pf_brief").value,opinion:$("#pf_opinion").value,for_who:$("#pf_for").value,avoid:$("#pf_avoid").value,how:$("#pf_how").value,
+      sort_order:$("#pf_sort").value===""?null:Number($("#pf_sort").value)};
+    const routineIds=[...document.querySelectorAll(".pf_routine:checked")].map(x=>x.value);
+    b.disabled=true;$("#pMsg").textContent="بنحفظ...";
+    const r=await rpc("store_product_save",{p_token:TOKEN,p_product:product,p_routine_ids:routineIds,p_create_only:EDIT==="new"}).catch(()=>null);
+    if(r&&r.ok){EDIT=null;await loadProductsAdmin();view();const m=$("#pTopMsg");if(m)m.textContent="اتحفظ "+r.product.code+" وظهر على الموقع ✓"}
+    else{b.disabled=false;$("#pMsg").textContent={bad_name:"اكتبي اسم المنتج صح",price_required:"المنتج المتاح لازم يكون له سعر",bad_price:"راجعي الأسعار",bad_image:"رابط الصورة مش صحيح",bad_code:"الكود مش صحيح",code_exists:"الكود ده موجود أصلًا، افتحي المنتج وعدّليه",bad_lead:"ساعات التوريد مش صح",auth:"انتهى الدخول، ادخلي تاني"}[r&&r.error]||"حصلت مشكلة، جربي تاني"}
+  }
+  else if(b.dataset.pdelete){
+    const p=PADM.find(x=>x.code===b.dataset.pdelete);
+    if(!confirm("حذف «"+(p?p.name:b.dataset.pdelete)+"» من الموقع؟ الحذف قابل للاسترجاع من فلتر المحذوف."))return;
+    b.disabled=true;const r=await rpc("store_product_delete",{p_token:TOKEN,p_code:b.dataset.pdelete}).catch(()=>null);
+    if(r&&r.ok){await loadProductsAdmin();view()}else{b.disabled=false;alert("معرفناش نحذف المنتج")}
+  }
+  else if(b.dataset.prestore){
+    b.disabled=true;const r=await rpc("store_product_restore",{p_token:TOKEN,p_code:b.dataset.prestore,p_status:"hidden"}).catch(()=>null);
+    if(r&&r.ok){await loadProductsAdmin();view()}else{b.disabled=false;alert("معرفناش نسترجع المنتج")}
+  }
+  else if(b.id==="rAdd"){REDIT="new";view();$("#rEditor")?.scrollIntoView({behavior:"smooth"})}
+  else if(b.dataset.redit){REDIT=b.dataset.redit;view();$("#rEditor")?.scrollIntoView({behavior:"smooth"})}
+  else if(b.id==="rCancel"){REDIT=null;view()}
+  else if(b.id==="rSave"){
+    const routine={id:$("#rf_id").value.trim(),name:$("#rf_name").value.trim(),tag:$("#rf_tag").value.trim(),description:$("#rf_desc").value,
+      items:$("#rf_items").value.split(/[,،\s]+/).filter(Boolean),price:Number($("#rf_price").value||0),visible:$("#rf_visible").value==="1",sort_order:$("#rf_sort").value===""?null:Number($("#rf_sort").value)};
+    b.disabled=true;const r=await rpc("store_routine_save",{p_token:TOKEN,p_routine:routine,p_create_only:REDIT==="new"}).catch(()=>null);
+    if(r&&r.ok){REDIT=null;await loadProductsAdmin();view()}else{b.disabled=false;$("#rMsg").textContent=r&&r.error==="code_exists"?"كود الروتين موجود أصلًا":r&&r.error==="routine_incomplete"?"الروتين الظاهر لازم يكون له سعر ومنتجات":"راجعي اسم الروتين وأكواد المنتجات والسعر"}
+  }
+  else if(b.dataset.rdelete){
+    if(!confirm("حذف الروتين ده من الموقع؟"))return;
+    b.disabled=true;const r=await rpc("store_routine_delete",{p_token:TOKEN,p_id:b.dataset.rdelete}).catch(()=>null);
+    if(r&&r.ok){await loadProductsAdmin();view()}else{b.disabled=false;alert("معرفناش نحذف الروتين")}
+  }
+  else if(b.dataset.rrestore){
+    b.disabled=true;const r=await rpc("store_routine_restore",{p_token:TOKEN,p_id:b.dataset.rrestore}).catch(()=>null);
+    if(r&&r.ok){await loadProductsAdmin();view()}else{b.disabled=false;alert("معرفناش نسترجع الروتين")}
+  }
+  else if(b.id==="pmGrant"){
+    const phone=normPhone($("#pmPhone").value),name=$("#pmName").value.trim()||"د. ريهام";
+    if(!/^01[0125]\d{8}$/.test(phone)){$("#pmMsg").textContent="اكتبي رقم موبايل صحيح";return}
+    b.disabled=true;const r=await rpc("store_admin_set_product_manager",{p_token:TOKEN,p_phone:phone,p_name:name}).catch(()=>null);b.disabled=false;
+    if(r&&r.ok&&r.existed&&!r.temp_pin){$("#pmMsg").textContent="اتفعّلت الصلاحية على الحساب الموجود ✓";setTimeout(load,700)}
+    else if(r&&r.ok&&r.temp_pin){
+      const msg="أهلاً "+name+" 🌸\nاتفعّل دخولك لإدارة منتجات Dr. Reham من لوحة الإدارة:\nhttps://dr-reham.vercel.app/admin.html\nادخلي برقم موبايلك والرقم المؤقت: "+r.temp_pin+"\nالرقم صالح 24 ساعة، وبعد الدخول هتختاري رقم سري خاص بيكي.";
+      $("#pmMsg").innerHTML="اتعمل الحساب. <a target=\"_blank\" rel=\"noopener\" href=\""+esc(waLink(phone,msg))+"\">ابعتى رقم التفعيل واتساب</a>";
+    }else $("#pmMsg").textContent=r&&r.error==="is_admin"?"الرقم ده حساب الإدارة الكاملة أصلًا":"حصلت مشكلة، جربي تاني";
+  }
+  else if(b.dataset.revoke){
+    if(!confirm("إلغاء صلاحية إدارة المنتجات عن الرقم ده؟"))return;
+    b.disabled=true;const r=await rpc("store_admin_revoke_product_manager",{p_token:TOKEN,p_phone:b.dataset.revoke}).catch(()=>null);
+    if(r&&r.ok)load();else{b.disabled=false;alert("معرفناش نلغي الصلاحية")}
+  }
   else if(b.id==="out"){await rpc("store_logout",{p_token:TOKEN}).catch(()=>{});TOKEN=null;try{localStorage.removeItem("drreham-token")}catch(e){}loginView()}
 });
+
+document.addEventListener("input",e=>{
+  if(e.target.id==="pSearch"){PF.q=e.target.value;const el=$("#pList");if(el)el.innerHTML=productRows()}
+  if(e.target.id==="pf_image"){const img=$("#pf_preview"),u=imgUrl(e.target.value);if(img){img.src=u;img.hidden=!u}}
+});
+document.addEventListener("change",e=>{
+  if(e.target.id==="pStatus")PF.st=e.target.value; if(e.target.id==="pCat")PF.cat=e.target.value; if(["pStatus","pCat"].includes(e.target.id)){const el=$("#pList");if(el)el.innerHTML=productRows()}
+});
 document.addEventListener("toggle",e=>{const d=e.target;if(d.matches&&d.matches("details.cu"))d.open?OPEN.add(d.dataset.cu):OPEN.delete(d.dataset.cu)},true);
-loadProducts().then(load);
+load();
 }
 </script>
 </body>

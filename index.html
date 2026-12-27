@@ -814,7 +814,7 @@ const rItems = r => r.items.map(byId).filter(Boolean);
 const rLead = r => Math.max(24,...rItems(r).map(p=>p.lead));
 const rFull = r => rItems(r).reduce((s,p)=>s+p.price,0);
 const rOk = r => r.items.length && rItems(r).length===r.items.length && rItems(r).every(p=>!p.out);
-const lineOf = id => { const p=byId(id); if(p) return p; const r=ROUTINES.find(x=>x.id===id); return r&&rOk(r)?{id:r.id,name:r.name,price:r.price,lead:rLead(r),routine:r}:null };
+const lineOf = id => { const p=byId(id); if(p&&!p.out) return p; if(p) return null; const r=ROUTINES.find(x=>x.id===id); return r&&rOk(r)?{id:r.id,name:r.name,price:r.price,lead:rLead(r),routine:r}:null };
 const leadText = h => h<=MAX_PROMISE ? "يوصلك خلال "+(h<=24?"24":"48")+" ساعة" : "بالطلب المسبق، خلال "+Math.ceil(h/24)+" أيام";
 const bottle = c => `<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="93" rx="26" ry="4" fill="#C9A66B" opacity=".3"/><rect x="30" y="30" width="40" height="62" rx="12" fill="${CAT_COL[c]||"#E8C4C0"}"/><rect x="38" y="14" width="24" height="18" rx="5" fill="#C9A66B"/><rect x="36" y="52" width="28" height="18" rx="4" fill="#fff" opacity=".8"/></svg>`;
 const pic = p => p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:bottle(p.cat);
@@ -837,7 +837,7 @@ function renderRoutines(){
 }
 
 const normSearch = s => String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670]/g,"").replace(/[إأآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").trim();
-const brandName = p => String(p.name||"").trim().split(/\s+/)[0]||"";
+const brandName = p => String(p.brand||"").trim() || String(p.name||"").trim().split(/\s+/)[0]||"";
 function briefOf(p){
   const b=String(p.brief||"").trim();
   if(b)return b;
@@ -918,7 +918,7 @@ function filteredProducts(){
     if(fTag&&p.tag!==fTag)return false;
     if(fBrand&&brandName(p)!==fBrand)return false;
     if(fPrice){if(p.out)return false;const [lo,hi]=fPrice.split("-").map(Number);if(p.price<lo||p.price>hi)return false}
-    if(q&&!normSearch([p.name,brandName(p),p.cat,p.tag,p.brief,p.forWho,p.note].join(" ")).includes(q))return false;
+    if(q&&!normSearch([p.name,brandName(p),p.size,p.cat,p.tag,p.brief,p.forWho,p.note].join(" ")).includes(q))return false;
     return true;
   });
   const availFirst=(a,b)=>(a.out-b.out);
@@ -1006,6 +1006,7 @@ function openSheet(id){
       <span class="brandline" dir="auto">${esc(brandName(p))}</span>
       <h3 id="shTitle" dir="auto">${esc(p.name)}</h3>
       <p class="brief" style="margin-top:4px">${esc(briefOf(p))}</p>
+      ${p.size&&!String(p.name).toLowerCase().includes(String(p.size).toLowerCase())?`<span class="tiny" dir="auto">${esc(p.size)}</span>`:""}
       <span class="avail${p.out?" out":""}">${p.out?"خلصان حالياً":"متاح للطلب"}</span>
       ${p.out?"":`<div class="price"><b>${money(p.price)}</b>${save?`<s>${money(p.old)}</s><span class="chip">وفّري ${money(save)}</span>`:""}</div>`}
     </div></div>
@@ -1192,7 +1193,7 @@ $("#form").addEventListener("submit",async e=>{
   let status="failed";
   try{
     const items=[];
-    t.lines.forEach(l=>{if(l.p.routine)rItems(l.p.routine).forEach(x=>items.push({code:x.id,qty:l.n}));else items.push({code:l.p.id,qty:l.n})});
+    t.lines.forEach(l=>items.push({code:l.p.id,qty:l.n}));
     const r=await rpc("store_guest_checkout",{p_name:name,p_phone:normPhone(phone),p_zone:t.z.name,p_address:addr,p_notes:notes||null,p_items:items});
     if(r&&r.ok)status=r.account_status||"created";
   }catch(_){}
@@ -1245,16 +1246,26 @@ const getTab = name => fetch("https://docs.google.com/spreadsheets/d/"+encodeURI
   .then(t=>{const rows=parseCSV(t.replace(/^\uFEFF/,"")).filter(r=>r.some(c=>c.trim()));const h=rows[0]||[],need=TAB_HEAD[name]||[];
     if(!need.every((k,i)=>String(h[i]||"").trim().startsWith(k))){console.warn("Dr.Reham sheet: تبويب «"+name+"» مش موجود أو عناوينه اتغيرت",h);return null}
     return rows});
+
+let CATALOG_OK = false; /* المنتجات والروتينات مصدرها قاعدة البيانات من لوحة الإدارة */
+async function loadCatalog(){
+  try{
+    const r = await rpc("store_catalog",{});
+    if(!r || !Array.isArray(r.products) || !r.products.length) return false;
+    const list = r.products.map(p=>({...p,img:imgUrl(p.img),price:N(p.price),old:N(p.old),lead:N(p.lead)||48,out:!!p.out}))
+      .filter(p=>p.id&&p.name&&(p.out||p.price>0));
+    if(!list.length) return false;
+    products = list.filter(p=>!p.out).concat(list.filter(p=>p.out));
+    ROUTINES.length = 0;
+    (Array.isArray(r.routines)?r.routines:[]).forEach(x=>ROUTINES.push({id:x.id,name:x.name,tag:x.tag||"",desc:x.desc||"",items:Array.isArray(x.items)?x.items:[],price:N(x.price)}));
+    CATALOG_OK = true; SHEET_OK = true;
+    const sn=$("#sampleNote"); if(sn) sn.hidden=true;
+    return true;
+  }catch(e){ return false; }
+}
 async function loadSheet(){
   if(!CONFIG.sheetId) return;
-  const [pr,rt,st,rv] = await Promise.all(["المنتجات","الروتينات","الإعدادات","التقييمات"].map(n=>getTab(n).catch(()=>null)));
-  if(pr && pr.length>1){
-    const seen=new Set();
-    const list = pr.slice(1).filter(r=>r[0]&&r[1]&&(YES(r[8])||OUT(r[8]))).map(r=>({out:OUT(r[8]),id:r[0].trim(),name:r[1].trim(),cat:(r[2]||"أخرى").trim(),tag:(r[3]||"").trim(),price:N(r[4]),old:N(r[5]),lead:N(r[6])||24,img:imgUrl(r[7]),note:r[9]||"",forWho:r[10]||"",avoid:r[11]||"",how:r[12]||"",brief:r[14]||""}))
-      .filter(p=>p.id&&!seen.has(p.id)&&seen.add(p.id)&&(p.out||p.price>0));
-    if(list.length){products=list.filter(p=>!p.out).concat(list.filter(p=>p.out));SHEET_OK=true;$("#sampleNote").hidden=true}
-  }
-  if(rt && rt.length>1){ROUTINES.length=0;rt.slice(1).filter(r=>r[0]&&r[1]&&YES(r[6])).forEach(r=>ROUTINES.push({id:r[0].trim(),name:r[1].trim(),tag:(r[2]||"").trim(),desc:r[3]||"",items:String(r[4]||"").split(/[,،\s]+/).filter(Boolean),price:N(r[5])}))}
+  const [st,rv] = await Promise.all(["الإعدادات","التقييمات"].map(n=>getTab(n).catch(()=>null)));
   if(st && st.length>1){
     const m={};st.slice(1).forEach(r=>{if(r[0])m[r[0].trim()]=(r[1]||"").trim()});
     const g=k=>m[k];
@@ -1349,7 +1360,7 @@ function logView(id){if(!ME){LVIEWS[id]=(LVIEWS[id]||0)+1;const k=Object.keys(LV
 function logOrder(t){
   if(!TOKEN||!ME) return;
   const items=[];
-  t.lines.forEach(l=>{ if(l.p.routine) rItems(l.p.routine).forEach(x=>items.push({code:x.id,qty:l.n,price:x.price,name:x.name})); else items.push({code:l.p.id,qty:l.n,price:l.p.price,name:l.p.name}) });
+  t.lines.forEach(l=>items.push({code:l.p.id,qty:l.n,price:l.p.price,name:l.p.name}));
   rpc("store_log_order",{p_token:TOKEN,p_items:items}).then(r=>{if(r&&r.ok){(ME.orders=ME.orders||[]).unshift({at:new Date().toISOString(),items,status:"pending"});rpc("store_me",{p_token:TOKEN}).then(m=>{if(m&&m.me)setMe(m.me)}).catch(()=>{})}}).catch(()=>{});
 }
 function saveConsult(){
@@ -1475,7 +1486,7 @@ function acRender(){
       ${reqs.length?`<h4>🔔 مستنية ترجع (${reqs.length})</h4><div class="lst">${reqs.map(p=>miniRow(p,`<button data-notify="${esc(p.id)}">إلغاء</button>`)).join("")}</div>`:""}
       ${(ME.orders||[]).length?`<h4>طلباتك اللي فاتت</h4><div class="lst">${ME.orders.slice(0,5).map((o,i)=>`<div class="it"><div><b>${new Date(o.at).toLocaleDateString("ar-EG",{day:"numeric",month:"long"})}</b> ${OST[o.status]?`<span class="ost ${o.status}">${OST[o.status]}</span>`:""}<br><span class="tiny">${(o.items||[]).map(x=>esc(x.name)+" × "+x.qty).join("، ")}</span></div><button data-reorder="${i}">اطلبيه تاني</button></div>`).join("")}</div>`:""}
       <p class="tiny" style="margin-top:18px">رقمك: <span dir="ltr">${esc(ME.phone)}</span></p>`;
-    ft=`<button class="btn b2" id="acOut">خروج من الحساب</button>${ME.is_admin?`<a class="btn b1" href="admin.html">لوحة التحكم</a>`:""}`;
+    ft=`<button class="btn b2" id="acOut">خروج من الحساب</button>${ME.can_manage_products?`<a class="btn b1" href="admin.html">${ME.is_admin?"لوحة التحكم":"إدارة المنتجات"}</a>`:""}`;
   }
   b.innerHTML=h; f.innerHTML=ft;
 }
@@ -1576,7 +1587,7 @@ function paint(){
   render();
 }
 paint();
-loadSheet().then(paint).catch(()=>{});
+loadCatalog().then(paint).catch(()=>{}); loadSheet().then(paint).catch(()=>{});
 acctBoot();
 }
 </script>
