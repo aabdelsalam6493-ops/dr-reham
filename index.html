@@ -279,7 +279,26 @@ pre.msg{white-space:pre-wrap;background:var(--card);border:1px solid var(--line)
 @media(max-width:900px){.top .wrap{gap:8px}.menu{order:-1;margin-inline-start:-8px!important;margin-inline-end:0}.acctbtn{margin-inline-start:auto}}
 @media(max-width:560px){.logo{gap:8px}.logo svg{width:36px;height:36px;flex:none}.logo b{font-size:19px}.logo small{font-size:9px;letter-spacing:1.5px}.acctbtn{padding:0 10px}.cartbtn{padding:0 12px}}
 @media(max-width:420px){#acctLbl{display:none}.acctbtn{padding:0;width:44px}.logo b{font-size:18px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+/* ===== حركات سلسة خفيفة ===== */
+@keyframes cardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes shadeIn{from{opacity:0}to{opacity:1}}
+@keyframes panelIn{from{transform:translateX(-28px);opacity:.6}to{transform:none;opacity:1}}
+@keyframes sheetIn{from{transform:translateY(34px);opacity:.7}to{transform:none;opacity:1}}
+@keyframes modalIn{from{transform:translateY(16px) scale(.985);opacity:.7}to{transform:none;opacity:1}}
+@keyframes stepIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes cartPulse{0%{transform:scale(1)}45%{transform:scale(1.22)}100%{transform:scale(1)}}
+.grid .card,.rgrid .rt{animation:cardIn .28s ease both}
+.grid .card:nth-child(2),.rgrid .rt:nth-child(2){animation-delay:.03s}.grid .card:nth-child(3),.rgrid .rt:nth-child(3){animation-delay:.06s}.grid .card:nth-child(4),.rgrid .rt:nth-child(4){animation-delay:.09s}.grid .card:nth-child(n+5),.rgrid .rt:nth-child(n+5){animation-delay:.12s}
+.card{transition:transform .2s ease,box-shadow .2s ease}.card .pic img{transition:transform .3s ease}
+@media(hover:hover){.card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(122,75,71,.12)}.card:hover .pic img{transform:scale(1.035)}}
+button,a.btn,.card-tools a{transition:transform .15s ease,background-color .2s ease,border-color .2s ease,opacity .2s ease}
+button:active,a.btn:active,.card-tools a:active{transform:scale(.975)}
+.ov.open .shade{animation:shadeIn .2s ease both}.ov.open .panel{animation:panelIn .26s cubic-bezier(.2,.8,.2,1) both}.ov.open .sheet{animation:sheetIn .3s cubic-bezier(.2,.8,.2,1) both}.ov.open .wz{animation:modalIn .26s cubic-bezier(.2,.8,.2,1) both}
+.wbody.step-in{animation:stepIn .24s ease both}
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .45s ease,transform .45s ease}.js .reveal.in{opacity:1;transform:none}
+.cart-pulse{animation:cartPulse .35s ease}
+.comparebar{transition:transform .25s ease,opacity .25s ease}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}.js .reveal{opacity:1;transform:none}}
 
 /* ===== الحساب والمفضلة والإشعارات ===== */
 .acctbtn{min-height:44px;min-width:44px;padding:0 12px;border-radius:22px;border:1.5px solid var(--line);background:var(--card);color:var(--brown);font-weight:700;white-space:nowrap}
@@ -860,7 +879,7 @@ const pic = p => p.img?`<img src="${esc(p.img)}" alt="" loading="lazy">`:bottle(
 /* ===== toast ===== */
 let tT;
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(tT);tT=setTimeout(()=>el.classList.remove("on"),2200)}
-function addToCart(id,n=1){if(!SHEET_OK){toast("لسه بنحمّل المنتجات الحقيقية، ثواني وجربي تاني");return}{const p0=byId(id);if(p0&&p0.out){toast("المنتج ده خلصان حالياً");return}}cart[id]=(cart[id]||0)+n;save();render();const l=lineOf(id);toast("✓ اتضاف للسلة: "+(l?l.name:""))}
+function addToCart(id,n=1){if(!SHEET_OK){toast("لسه بنحمّل المنتجات الحقيقية، ثواني وجربي تاني");return}{const p0=byId(id);if(p0&&p0.out){toast("المنتج ده خلصان حالياً");return}}cart[id]=(cart[id]||0)+n;save();render();const l=lineOf(id);toast("✓ اتضاف للسلة: "+(l?l.name:""));const cc=$("#cartCount");cc.classList.remove("cart-pulse");void cc.offsetWidth;cc.classList.add("cart-pulse")}
 
 /* ===== العرض ===== */
 function unitPrice(p){
@@ -1276,7 +1295,7 @@ function wRender(){
     f=`<button class="btn bw" id="wSend">إرسال على واتساب</button><button class="btn b2" id="wAgain">مسح وبدء استشارة جديدة</button>`;
   }
   $("#wBody").innerHTML=h; $("#wFoot").innerHTML=f; $("#wFoot").hidden=!f; wSaveSession();
-  $("#wBody").scrollTop=0;
+  $("#wBody").scrollTop=0;$("#wBody").classList.remove("step-in");void $("#wBody").offsetWidth;$("#wBody").classList.add("step-in");
 }
 function wMsg(){
   const L=["استشارة جديدة من موقع Dr. Reham","","الموضوع: "+TOPICS[W.topic].t];
@@ -1451,6 +1470,7 @@ if(CONFIG.whatsapp){$("#waLink").href="https://wa.me/"+CONFIG.whatsapp;$("#waTxt
 else{$("#waLink").removeAttribute("target");$("#waTxt").textContent="رقم واتساب هيتضاف هنا."}
 $("#offer").textContent=CONFIG.offerText||"";$("#offer").hidden=!CONFIG.offerText;
 }
+{const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.08,rootMargin:"0px 0px -30px"});document.querySelectorAll("section .wrap,footer .wrap").forEach(el=>{el.classList.add("reveal");io.observe(el)})}
 applyConfig();
 /* ===== التحكم من Google Sheets ===== */
 const N = v => { v=String(v??"").replace(/[٠-٩]/g,d=>"٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g,d=>"۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/[,،٬\s]/g,"").replace("٫","."); return +v||0 };
