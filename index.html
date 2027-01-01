@@ -361,6 +361,13 @@ body{padding-bottom:0}
 .skel .a{height:118px}.skel .b{height:16px;margin-top:14px;width:72%}.skel .c{height:14px;margin-top:9px;width:88%}.skel .d{height:42px;margin-top:18px}
 @keyframes skel{to{background-position:-200% 0}}
 .emptycart{text-align:center;padding:28px 8px}.emptycart p{color:var(--mute);margin:0 0 16px}.emptycart .row2{justify-content:center}
+.routine-tools{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}.routine-tools button{min-height:42px;border:1px solid var(--gold);background:var(--card);color:var(--brown);border-radius:999px;padding:0 14px;font-weight:700}.routine-tools button[aria-pressed="true"]{background:var(--brown);color:#fff}
+.card-tools{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:0 10px 10px}.card-tools button,.card-tools a{min-height:40px;border:1px solid var(--line);background:#fff;color:var(--brown);border-radius:12px;font-weight:700;font-size:12.5px;display:grid;place-items:center;text-decoration:none;padding:0 6px}.card-tools button[aria-pressed="true"]{background:#FBF1DE;border-color:var(--gold)}
+.unitprice{color:var(--mute);font-size:11.5px;font-weight:600}.typear{color:var(--golddk);font-size:12px;font-weight:700}
+.fielderr{color:#B4432F;font-size:13px;font-weight:700;min-height:0}.f[aria-invalid="true"]{border-color:#B4432F!important;box-shadow:0 0 0 2px rgba(180,67,47,.12)}
+.comparebar{position:fixed;inset-inline:12px;bottom:76px;z-index:9;background:var(--brown);color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(62,39,36,.25)}.comparebar[hidden]{display:none!important}.comparebar button{min-height:42px;border:0;border-radius:12px;padding:0 14px;font-weight:800}.comparebar .go{background:#fff;color:var(--brown)}.comparebar .clear{background:transparent;color:#fff;text-decoration:underline}
+.comparegrid{display:grid;gap:12px}.comparecard{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}.comparecard h4{margin:4px 0;color:var(--brown)}.comparecard dl{display:grid;gap:8px;margin:10px 0}.comparecard dt{font-weight:800;color:var(--golddk)}.comparecard dd{margin:0;color:var(--mute);line-height:1.55}
+.recbox{background:#FBF6F2;border:1px solid var(--gold);border-radius:16px;padding:14px;margin-bottom:12px}.recbox h4{margin:0 0 6px;color:var(--brown)}.recitems{display:grid;gap:8px;margin-top:10px}.recitem{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}.recitem img,.recitem svg{width:46px;height:46px;object-fit:contain;flex:none}.recitem b{display:block;color:var(--brown);line-height:1.4}.recitem button{margin-inline-start:auto;min-height:40px;border:0;border-radius:10px;background:var(--brown);color:#fff;font-weight:700;padding:0 12px}
 .notify-product{display:flex;gap:12px;align-items:center;background:var(--beige);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:14px}.notify-product img,.notify-product svg{width:54px;height:54px;object-fit:contain;flex:none}.notify-product b{display:block;color:var(--brown);line-height:1.45}
 @media(max-width:760px){.filterrow{grid-template-columns:1fr 1fr}.railctl{display:none}}
 .grid{grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
@@ -451,7 +458,8 @@ body{padding-bottom:0}
 <section id="routines">
   <div class="wrap">
     <h2>روتينات د. ريهام الجاهزة</h2>
-    <p class="lede">مش عارفة تبدئي منين؟ اختاري روتين متركّب بالترتيب، وأضيفيه كله للسلة بضغطة.</p>
+    <p class="lede">مش عارفة تبدئي منين؟ اختاري حسب المشكلة والميزانية. الروتينات المولدة من المنتجات المتاحة ترشيح مبدئي، ود. ريهام تؤكد المناسبة قبل الطلب.</p>
+    <div class="routine-tools" id="routineTools" aria-label="فلترة الروتينات"></div>
     <div class="rgrid" id="rgrid"></div>
   </div>
 </section>
@@ -502,7 +510,7 @@ body{padding-bottom:0}
   <div class="wrap cgrid">
     <div>
       <h2>استشارة مجانية في خطوات بسيطة</h2>
-      <p class="lede">جاوبي على أسئلة قصيرة بالضغط على الاختيارات، وإجاباتك توصل لـ د. ريهام في رسالة واتساب واحدة، وترد عليكي بالروتين والمنتجات المناسبة.</p>
+      <p class="lede">جاوبي على أسئلة قصيرة بالضغط على الاختيارات، وإجاباتك توصل لـ د. ريهام في رسالة واتساب واحدة، وترد عليكي بالروتين والمنتجات المناسبة. أغلب الاستشارات بتاخد حوالي دقيقتين، وعدد الأسئلة بيظهر قبل ما تبدئي.</p>
       <ol class="steps">
         <li><i>1</i><span>اختاري الموضوع: بشرة، شعر، واقي شمس، جسم، فم وأسنان، أم وطفل.</span></li>
         <li><i>2</i><span>جاوبي على أسئلة قصيرة عن نوع بشرتك أو شعرك والمشكلة.</span></li>
@@ -577,6 +585,8 @@ body{padding-bottom:0}
       <details><summary>مواعيد الرد على الطلبات إمتى؟</summary><p>بنرد على الطلبات والرسائل <span class="hrsTxt"></span>. الرسالة اللي بتوصل بعد المواعيد دي بنرد عليها أول ما المواعيد تبدأ.</p></details>
       <details><summary>بتوصلوا بره حوش عيسى؟</summary><p>لسه لأ. بنوصل لحوش عيسى والقرى التابعة بس عشان نضمن ميعاد التوصيل.</p></details>
       <details><summary>المنتج اللي عايزاه مش موجود</summary><p>ابعتي اسمه على واتساب، ولو متاح عند الموردين هنجيبهولك.</p></details>
+      <details><summary>إلغاء أو تعديل الطلب</summary><p id="cancelTxt"></p></details>
+      <details><summary>خصوصية بياناتك</summary><p id="privacyTxt"></p></details>
     </div>
   </div>
 </section>
@@ -627,15 +637,15 @@ body{padding-bottom:0}
         <div class="l tot"><span>الإجمالي</span><b id="total"></b></div>
         <div class="tiny" id="eta"></div>
         <label class="lb" for="name">الاسم</label>
-        <input class="f" id="name" autocomplete="name" placeholder="اسمك">
+        <input class="f" id="name" autocomplete="name" placeholder="اسمك" aria-describedby="nameErr"><div class="fielderr" id="nameErr" role="alert"></div>
         <label class="lb" for="phone">رقم الموبايل</label>
         <input class="f" id="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01xxxxxxxxx" aria-describedby="phoneHint">
-        <div class="tiny" id="phoneHint">رقم يتواصل عليه المندوب لتسليم الطلب</div>
+        <div class="tiny" id="phoneHint">رقم يتواصل عليه المندوب لتسليم الطلب</div><div class="fielderr" id="phoneErr" role="alert"></div>
         <label class="lb" for="zone">منطقة التوصيل</label>
         <select class="f" id="zone"></select>
         <div class="tiny" id="zoneNote" hidden>سعر التوصيل يتحدد بعد إرسال العنوان وتأكيده على واتساب.</div>
         <label class="lb" for="addr">العنوان بالتفصيل</label>
-        <input class="f" id="addr" placeholder="القرية أو الشارع وعلامة مميزة">
+        <input class="f" id="addr" placeholder="القرية أو الشارع وعلامة مميزة" aria-describedby="addrErr"><div class="fielderr" id="addrErr" role="alert"></div>
         <label class="lb" for="notes">ملاحظة أو ميعاد مناسب للتوصيل (اختياري)</label>
         <input class="f" id="notes" placeholder="مثلاً: بعد العصر">
       </div>
@@ -649,6 +659,14 @@ body{padding-bottom:0}
   </form>
 </div>
 
+<div class="comparebar" id="compareBar" hidden><span id="compareCount"></span><button type="button" class="go" id="compareOpen">قارني</button><button type="button" class="clear" id="compareClear">مسح</button></div>
+<div class="ov" id="compare" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
+  <div class="shade" data-close></div>
+  <div class="wz" style="height:auto;max-height:100%">
+    <div class="hdr"><b id="compareTitle" style="color:var(--brown)">مقارنة المنتجات</b><button class="x" data-close aria-label="إغلاق" style="margin-inline-start:auto">×</button></div>
+    <div class="wbody" id="compareBody"></div>
+  </div>
+</div>
 <div class="ov" id="sheet" role="dialog" aria-modal="true" aria-labelledby="shTitle">
   <div class="shade" data-close></div>
   <div class="sheet">
@@ -712,6 +730,9 @@ const CONFIG = {
   areas: ["حوش عيسى","القرى التابعة لحوش عيسى"],   // نطاق التغطية
   hours: [["يومياً","من 10 صباحاً لـ 10 مساءً"]],
   returnPolicy: "المنتج يترجع لو وصل غلط أو تالف وقت الاستلام. المنتجات المفتوحة مبتترجعش عشان سلامتك.",
+  villageDeliveryText: "سعر توصيل القرى يتحدد بعد إرسال العنوان وتأكيده على واتساب قبل تنفيذ الطلب.",
+  cancelPolicy: "لو عايزة تلغي أو تعدلي الطلب، كلمينا على واتساب في أسرع وقت وقبل تأكيد الطلب وتجهيزه. بعد التأكيد هنوضح لك المتاح حسب حالة الطلب.",
+  privacyPolicy: "بنستخدم اسمك ورقم موبايلك وعنوانك لتنفيذ الطلب والتوصيل والمتابعة، وإجابات الاستشارة بتروح لـ د. ريهام عشان ترد عليكي. مش بنبيع بياناتك. قياسات تحسين الموقع بتتسجل بشكل مجمع من غير اسم أو رقم موبايل أو عنوان.",
   socials: [["فيسبوك",""],["إنستجرام",""]],
   db: {url:"https://xnnkwcmfbthmhcbedpnt.supabase.co", key:"sb_publishable_N8HH9keZN8Al1KutET5ydQ_L8Su0CFq"}, // حسابات العميلات والمفضلة وطلبات الإشعار
   sheetId: "1sD4AOZBEn8FyLtBgSimbG_21Vf7r3cGWjQT4zNBweew"              // رقم جدول Google Sheets (الجزء الطويل في لينك الجدول). لما تحطيه، كل حاجة بتتحكمي فيها من الجدول
@@ -816,6 +837,14 @@ const money = n => n.toLocaleString("en-US")+" "+CONFIG.currency;
 const OFFERS = "العروض";
 const CAT_COL = {"العناية بالبشرة":"#E8C4C0","واقي الشمس":"#F1D9A8","العناية بالشعر":"#D9C2B0","العناية بالجسم":"#EBD3CF","الأم والطفل":"#DCE5E0","العناية بالفم":"#D7E3EC","العناية الرجالية":"#CFC6C0"};
 let cat = "الكل", query = "", cart = {}, fTag="", fBrand="", fPrice="", fSort="rec", visibleCount=24;
+let routineProblem="all", routineBudget="all";
+const COMPARE=new Set();
+const UX_SEEN=new Set();
+function uxEvent(type,detail=""){
+  const key=type+":"+detail;
+  if(UX_SEEN.has(key))return; UX_SEEN.add(key);
+  try{fetch(CONFIG.db.url+"/rest/v1/rpc/store_ux_event",{method:"POST",headers:{"apikey":CONFIG.db.key,"Content-Type":"application/json"},body:JSON.stringify({p_type:type,p_detail:String(detail||"").slice(0,80)}),keepalive:true}).catch(()=>{})}catch(e){}
+}
 try{cart = JSON.parse(localStorage.getItem("drreham-cart")||"{}")}catch(e){}
 const save = () => {try{localStorage.setItem("drreham-cart",JSON.stringify(cart))}catch(e){}};
 const byId = id => products.find(p=>p.id===id);
@@ -834,17 +863,74 @@ function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");c
 function addToCart(id,n=1){if(!SHEET_OK){toast("لسه بنحمّل المنتجات الحقيقية، ثواني وجربي تاني");return}{const p0=byId(id);if(p0&&p0.out){toast("المنتج ده خلصان حالياً");return}}cart[id]=(cart[id]||0)+n;save();render();const l=lineOf(id);toast("✓ اتضاف للسلة: "+(l?l.name:""))}
 
 /* ===== العرض ===== */
+function unitPrice(p){
+  if(!p||p.out||!p.price)return "";
+  const text=String(p.size||"")+" "+String(p.name||"");
+  const m=text.match(/(\d+(?:\.\d+)?)\s*(ml|g|gm|gram|grams|مل|جرام)\b/i);
+  if(!m)return "";
+  const qty=+m[1]; if(!qty)return "";
+  const unit=/^(g|gm|gram|grams|جرام)$/i.test(m[2])?"100 جرام":"100 مل";
+  return "حوالي "+money(Math.round(p.price*100/qty))+" / "+unit;
+}
+function arabicType(p){
+  const t=String(p.tag||"").trim();
+  if(t&&/[\u0600-\u06FF]/.test(t))return t;
+  return p.cat||"منتج عناية";
+}
+function waProductUrl(p){
+  const msg="أهلاً د. ريهام، عايزة أطلب المنتج ده: "+p.name+(p.out?" (ظاهر إنه خلصان، هل هيرجع قريب؟)":" بسعر "+money(p.price));
+  return "https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg);
+}
+const ROUTINE_DEFS=[
+ {id:"oily",title:"روتين البشرة الدهنية والمختلطة",desc:"تنظيف لطيف وترطيب خفيف وحماية من الشمس.",steps:[["غسول"],["مرطب"],["واقي شمس"]],match:/دهنية|دهني|مختلطة|sebum|sebio|matt|acne|oil/i},
+ {id:"dry",title:"روتين البشرة الجافة والحساسة",desc:"تنظيف هادي وترطيب ودعم لحاجز البشرة.",steps:[["غسول"],["مرطب","سيروم"],["واقي شمس"]],match:/جافة|حساسة|cica|repair|hyalur|ceramide|sensitive|dry/i},
+ {id:"bright",title:"روتين النضارة وتوحيد المظهر",desc:"أساسيات يومية مع خطوة نضارة وحماية من الشمس.",steps:[["غسول"],["سيروم","تفتيح"],["واقي شمس"]],match:/نضارة|تفتيح|bright|glow|vitamin c|white|lighten/i},
+ {id:"hair",title:"روتين الشعر الأساسي",desc:"غسيل وترطيب وحماية للأطراف.",steps:[["شامبو"],["بلسم","ماسك شعر"],["سيروم شعر","ماسك شعر"]],match:/شعر|hair/i}
+];
+function generatedRoutines(){
+  return ROUTINE_DEFS.map(def=>{
+    const used=new Set(),items=[];
+    for(const tags of def.steps){
+      let c=products.filter(p=>!p.out&&tags.includes(p.tag)&&!used.has(p.id));
+      const matched=c.filter(p=>def.match.test([p.name,p.tag,p.brief,p.forWho].join(" ")));
+      if(matched.length)c=matched;
+      c.sort((a,b)=>a.price-b.price);
+      if(!c.length)break;
+      used.add(c[0].id);items.push(c[0]);
+    }
+    if(items.length!==def.steps.length)return null;
+    return {...def,items,total:items.reduce((s,p)=>s+p.price,0),generated:true};
+  }).filter(Boolean);
+}
+function renderRoutineTools(){
+  const box=$("#routineTools");if(!box)return;
+  const problems=[["all","كل المشاكل"],["oily","دهنية ومختلطة"],["dry","جافة وحساسة"],["bright","نضارة"],["hair","شعر"]];
+  const budgets=[["all","كل الميزانيات"],["700","لحد 700 ج.م"],["1000","لحد 1000 ج.م"],["over","أكتر من 1000 ج.م"]];
+  box.innerHTML=problems.map(([v,t])=>`<button type="button" data-routine-problem="${v}" aria-pressed="${routineProblem===v}">${t}</button>`).join("")+budgets.map(([v,t])=>`<button type="button" data-routine-budget="${v}" aria-pressed="${routineBudget===v}">${t}</button>`).join("");
+}
 function renderRoutines(){
-  {const has=ROUTINES.some(rOk);const sec=$("#routines");if(sec)sec.hidden=!has;const nav=$("#routinesNav");if(nav){nav.href=has?"#routines":"#heroShow";nav.textContent=has?"الروتينات":"روتين النهارده"}}
-  $("#rgrid").innerHTML = ROUTINES.filter(rOk).map(r=>{const full=rFull(r);return `<article class="rt">
+  const saved=ROUTINES.filter(rOk), generated=generatedRoutines();
+  const has=saved.length||generated.length;
+  const sec=$("#routines");if(sec)sec.hidden=!has;
+  const nav=$("#routinesNav");if(nav){nav.href=has?"#routines":"#heroShow";nav.textContent=has?"الروتينات":"روتين النهارده"}
+  renderRoutineTools();
+  const budgetOk=total=>routineBudget==="all"||(routineBudget==="over"?total>1000:total<=+routineBudget);
+  const savedHTML=saved.filter(r=>budgetOk(r.price)).map(r=>{const full=rFull(r);return `<article class="rt">
     ${r.tag?`<span class="tag">${esc(r.tag)}</span>`:""}
     <h3>${esc(r.name)}</h3><p>${esc(r.desc)}</p>
     <ol>${rItems(r).map((p,i)=>`<li><i>${i+1}</i><span dir="auto">${esc(p.name)}</span></li>`).join("")}</ol>
     <div class="pr"><b>${money(r.price)}</b>${full>r.price?`<s>${money(full)}</s><em>وفّري ${money(full-r.price)}</em>`:""}</div>
     <span class="tiny">${leadText(rLead(r))}</span>
     <button class="btn b1" data-add="${esc(r.id)}">أضيفي الروتين كامل للسلة</button></article>`}).join("");
+  const generatedHTML=generated.filter(r=>(routineProblem==="all"||r.id===routineProblem)&&budgetOk(r.total)).map(r=>`<article class="rt">
+    <span class="tag">ترشيح مبدئي</span>
+    <h3>${esc(r.title)}</h3><p>${esc(r.desc)} د. ريهام تؤكد المناسبة قبل الطلب.</p>
+    <ol>${r.items.map((p,i)=>`<li><i>${i+1}</i><span dir="auto">${esc(p.name)}</span></li>`).join("")}</ol>
+    <div class="pr"><b>${money(r.total)}</b><em>${r.total<=700?"اقتصادي":r.total<=1000?"متوسط":"أعلى"}</em></div>
+    <span class="tiny">الإجمالي من أسعار المنتجات الحالية، والتوصيل حسب المنطقة.</span>
+    <button class="btn b1" data-addmany="${esc(r.items.map(p=>p.id).join(","))}">أضيفي الروتين للسلة</button></article>`).join("");
+  $("#rgrid").innerHTML=(savedHTML+generatedHTML)||`<p class="empty">مفيش روتين في الميزانية دي حاليًا. جرّبي ميزانية تانية أو اعملي استشارة مجانية.</p>`;
 }
-
 const normSearch = s => String(s||"").toLowerCase().replace(/[\u064B-\u065F\u0670]/g,"").replace(/[إأآ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[-_/]+/g," ").replace(/\s+/g," ").trim();
 const brandName = p => String(p.brand||"").trim() || String(p.name||"").trim().split(/\s+/)[0]||"";
 const SEARCH_ALIASES = [
@@ -897,15 +983,20 @@ function cardHTML(p){
       <div class="pic">${pic(p)}</div>
       <div class="body">
         <span class="brandline" dir="auto">${esc(brandName(p))}</span>
+        <span class="typear">${esc(arabicType(p))}</span>
         <h3 dir="auto">${esc(p.name)}</h3>
         <p class="brief">${esc(briefOf(p))}</p>
         <span class="avail${p.out?" out":""}">${p.out?"خلصان حالياً":"متاح للطلب"}</span>
-        ${p.out?"":`<div class="price"><b>${money(p.price)}</b>${save?`<s>${money(p.old)}</s>`:""}</div>`}
+        ${p.out?"":`<div class="price"><b>${money(p.price)}</b>${save?`<s>${money(p.old)}</s>`:""}</div>${unitPrice(p)?`<span class="unitprice">${esc(unitPrice(p))}</span>`:""}`}
       </div>
     </button>
     <div class="card-actions">
       <button type="button" class="info-btn" data-open="${esc(p.id)}" aria-label="معلومات ${esc(p.name)}">المعلومات</button>
       ${addBtn(p)}
+    </div>
+    <div class="card-tools">
+      <button type="button" data-compare="${esc(p.id)}" aria-pressed="${COMPARE.has(p.id)}">${COMPARE.has(p.id)?"في المقارنة ✓":"قارني"}</button>
+      <a href="${esc(waProductUrl(p))}" target="_blank" rel="noopener" aria-label="اطلبي ${esc(p.name)} على واتساب">واتساب مباشر</a>
     </div>
   </article>`;
 }
@@ -955,7 +1046,7 @@ function filteredProducts(){
     if(cat===FAVS&&!FAV.has(p.id))return false;
     if(cat===OFFERS&&!(p.old>p.price&&!p.out))return false;
     if(cat!=="الكل"&&cat!==FAVS&&cat!==OFFERS&&p.cat!==cat)return false;
-    if(fTag&&p.tag!==fTag)return false;
+    if(fTag&&fTag!==cat&&p.tag!==fTag)return false;
     if(fBrand&&brandName(p)!==fBrand)return false;
     if(fPrice){if(p.out)return false;const [lo,hi]=fPrice.split("-").map(Number);if(p.price<lo||p.price>hi)return false}
     if(q&&!matchesSearch(p,q))return false;
@@ -974,7 +1065,7 @@ function renderActiveFilters(){
   const chips=[];
   if(query.trim())chips.push(["query","بحث: "+query.trim()]);
   if(cat!=="الكل")chips.push(["cat",cat]);
-  if(fTag)chips.push(["tag",fTag]);
+  if(fTag&&fTag!==cat)chips.push(["tag",fTag]);
   if(fBrand)chips.push(["brand",fBrand]);
   if(fPrice)chips.push(["price",$("#fPrice").selectedOptions[0]?.textContent||"السعر"]);
   if(fSort!=="rec")chips.push(["sort",$("#fSort").selectedOptions[0]?.textContent||"الترتيب"]);
@@ -994,11 +1085,12 @@ function render(){
   $("#grid").innerHTML = loading
     ? Array.from({length:8},()=>`<div class="skel" aria-hidden="true"><i class="a"></i><i class="b"></i><i class="c"></i><i class="d"></i></div>`).join("")
     : shown.length ? shown.map(cardHTML).join("")
-    : `<p class="empty">${CATALOG_FAILED?"مش قادرين نحمّل المنتجات دلوقتي. جربي تاني بعد شوية أو كلمينا واتساب.":cat===FAVS&&!query&&!fTag&&!fBrand?"المفضلة فاضية. دوسي على القلب ♡ في أي منتج عشان يتحفظ هنا.":"مفيش نتايج مطابقة. جرّبي تمسحي فلتر أو تدوّري بكلمة تانية، أو ابعتي لنا على واتساب وهنجيبهولك."}</p>`;
+    : `<div class="empty">${CATALOG_FAILED?"مش قادرين نحمّل المنتجات دلوقتي. جربي تاني بعد شوية أو كلمينا واتساب.":cat===FAVS&&!query&&!fTag&&!fBrand?"المفضلة فاضية. دوسي على القلب ♡ في أي منتج عشان يتحفظ هنا.":`ملقيناش منتج بالاسم ده${query.trim()?` «${esc(query.trim())}»`:""}. جرّبي كلمة أبسط أو امسحي الفلاتر، أو اطلبيه على واتساب وهنحاول نجيبهولك.<br><br><a class="btn bw" target="_blank" rel="noopener" href="https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent("أهلاً د. ريهام، بدوّر على منتج ومش لقياه في الموقع: "+query.trim())}">اطلبيه على واتساب</a>`}</div>`;
   const lm=$("#loadMore"); if(lm){const remaining=Math.max(0,list.length-visibleCount);lm.hidden=loading||remaining<=0;lm.textContent="عرض المزيد ("+Math.min(24,remaining)+" منتج)"}
   renderActiveFilters();
+  if(SHEET_OK&&query.trim()&&!list.length)uxEvent("zero_search",normSearch(query).slice(0,80));
   renderRails();
-  renderCart(); renderForYou(); renderAcctBtn();
+  renderCart(); renderForYou(); renderAcctBtn(); renderCompareBar();
 }
 /* منطقة التوصيل: حوش عيسى بسعر ثابت، أي قرية تانية السعر بيتحدد بعد إرسال العنوان */
 const OTHER_ZONE = "قرية تانية";
@@ -1051,18 +1143,41 @@ function openSheet(id){
       <p class="brief" style="margin-top:4px">${esc(briefOf(p))}</p>
       ${p.size&&!String(p.name).toLowerCase().includes(String(p.size).toLowerCase())?`<span class="tiny" dir="auto">${esc(p.size)}</span>`:""}
       <span class="avail${p.out?" out":""}">${p.out?"خلصان حالياً":"متاح للطلب"}</span>
-      ${p.out?"":`<div class="price"><b>${money(p.price)}</b>${save?`<s>${money(p.old)}</s><span class="chip">وفّري ${money(save)}</span>`:""}</div>`}
+      ${p.out?"":`<div class="price"><b>${money(p.price)}</b>${save?`<s>${money(p.old)}</s><span class="chip">وفّري ${money(save)}</span>`:""}</div>${unitPrice(p)?`<span class="unitprice">${esc(unitPrice(p))}</span>`:""}`}
     </div></div>
     ${hasInfo?`<dl>
       ${p.note?`<div><dt>رأي د. ريهام</dt><dd>${esc(p.note)}</dd></div>`:""}
       ${p.forWho?`<div><dt>✓ مناسب لمين</dt><dd>${esc(p.forWho)}</dd></div>`:""}
       ${p.avoid?`<div class="avoid"><dt>✕ مين يتجنبه</dt><dd>${esc(p.avoid)}</dd></div>`:""}
-      ${p.how?`<div><dt>طريقة الاستخدام</dt><dd>${esc(p.how)}</dd></div>`:""}
+      ${p.how?`<div><dt>طريقة الاستخدام</dt><dd>${esc(p.how)}</dd></div>`:`<div><dt>طريقة الاستخدام</dt><dd>استخدميه حسب تعليمات العبوة بالضبط، ولو التعليمات مش واضحة اسألي د. ريهام قبل الاستخدام.</dd></div>`}
     </dl>`:`<p class="detail-empty" style="margin-top:16px">معلومات المنتج التفصيلية هتتضاف بعد مراجعة د. ريهام.</p>`}
     <p class="tiny" style="margin-top:14px">مش متأكدة إنه مناسب ليكي؟ <button class="x" style="min-width:0;font-size:13px;color:var(--golddk);font-weight:700;padding:0" data-wizard>اعملي الاستشارة المجانية</button></p>`;
   sheetFoot(p);
   open("#sheet"); logView(p.id);
   requestAnimationFrame(()=>$("#sheet .x")?.focus({preventScroll:true}));
+}
+function renderCompareBar(){
+  const bar=$("#compareBar");if(!bar)return;
+  bar.hidden=!COMPARE.size;
+  $("#compareCount").textContent="المقارنة: "+COMPARE.size+" من 3";
+  $("#compareOpen").disabled=COMPARE.size<2;
+}
+function openCompare(){
+  const list=[...COMPARE].map(byId).filter(Boolean);
+  $("#compareBody").innerHTML=list.length<2?`<p class="hint">اختاري منتجين على الأقل للمقارنة.</p>`:`<div class="comparegrid">${list.map(p=>`<article class="comparecard">
+    <div class="pic" style="height:130px">${pic(p)}</div>
+    <span class="typear">${esc(arabicType(p))}</span>
+    <h4 dir="auto">${esc(p.name)}</h4>
+    <div class="price">${p.out?"<b>خلصان حالياً</b>":`<b>${money(p.price)}</b>${unitPrice(p)?` <span class="unitprice">${esc(unitPrice(p))}</span>`:""}`}</div>
+    <dl>
+      <div><dt>النبذة</dt><dd>${esc(briefOf(p)||"—")}</dd></div>
+      <div><dt>مناسب لمين</dt><dd>${esc(p.forWho||"لسه بيتراجع")}</dd></div>
+      <div><dt>مين يتجنبه</dt><dd>${esc(p.avoid||"لسه بيتراجع")}</dd></div>
+      <div><dt>طريقة الاستخدام</dt><dd>${esc(p.how||"حسب تعليمات العبوة")}</dd></div>
+    </dl>
+    ${p.out?`<button class="btn b2" data-notify="${esc(p.id)}">بلغيني لما يرجع</button>`:`<button class="btn b1" data-add="${esc(p.id)}">أضيفي للسلة</button>`}
+  </article>`).join("")}</div>`;
+  open("#compare");
 }
 function renderReviews(){
   const list = REVIEWS.filter(r=>r&&r.text);
@@ -1080,11 +1195,41 @@ function sendWA(msg){
 let PENDING_WA_MSG="";
 const stack=[];
 function open(id){stack.push([id,document.activeElement]);$(id).classList.add("open");document.body.style.overflow="hidden"}
-function closeTop(){const s=stack.pop();if(!s)return;$(s[0]).classList.remove("open");if(!stack.length)document.body.style.overflow="";s[1]&&s[1].focus&&s[1].focus({preventScroll:true})}
+function closeTop(){const s=stack.pop();if(!s)return;if(s[0]==="#drawer"&&totals().n)uxEvent("cart_abandon",String(totals().n));$(s[0]).classList.remove("open");if(!stack.length)document.body.style.overflow="";s[1]&&s[1].focus&&s[1].focus({preventScroll:true})}
 
 /* ===== الاستشارة خطوة بخطوة ===== */
 let W;
-function wReset(){W={i:0,topic:null,ans:{},allergy:"",meds:"",note:"",name:ME?ME.name:"",phone:ME?ME.phone:"",area:CONFIG.areas.join(" و")}}
+function wSaveSession(){try{sessionStorage.setItem("drreham-consult",JSON.stringify(W))}catch(e){}}
+function wClearSession(){try{sessionStorage.removeItem("drreham-consult")}catch(e){}}
+function wReset(){W={i:0,topic:null,ans:{},allergy:"",meds:"",note:"",name:ME?ME.name:"",phone:ME?ME.phone:"",area:CONFIG.areas.join(" و")};wClearSession()}
+function wRestore(){
+  try{const saved=JSON.parse(sessionStorage.getItem("drreham-consult")||"null");if(saved&&saved.topic){W=saved;return true}}catch(e){}
+  wReset();return false;
+}
+function wQuestionCount(topic){return 1+TOPICS[topic].q.length+SAFETY.length+2}
+function wRecommendation(){
+  if(hasFlag())return `<div class="recbox"><h4>الأولوية للكشف الطبي</h4><p>بسبب الأعراض اللي اخترتيها، مش هنقترح منتج دلوقتي. ابعتي الملخص ود. ريهام هتوجهك، والأفضل مراجعة دكتور مختص.</p></div>`;
+  const safetyText=SAFETY.map(q=>ansText(q)).join(" ");
+  if(/حامل|بارضع|مش متأكدة|أيوه/.test(safetyText))return `<div class="recbox"><h4>ترشيح مبدئي محتاج مراجعة د. ريهام</h4><p>عشان إجابات الأمان، مش هنقترح منتج تلقائيًا. ابعتي الملخص ود. ريهام هتراجع الحمل/الرضاعة والحساسية والأدوية قبل الترشيح.</p></div>`;
+  const answers=Object.values(W.ans).flat().join(" ");
+  let pool=products.filter(p=>!p.out);
+  if(W.topic==="sun")pool=pool.filter(p=>p.cat==="واقي الشمس");
+  else if(W.topic==="hair")pool=pool.filter(p=>p.cat==="العناية بالشعر");
+  else if(W.topic==="face")pool=pool.filter(p=>["العناية بالبشرة","واقي الشمس"].includes(p.cat));
+  const scored=pool.map(p=>{
+    const text=[p.name,p.tag,p.brief,p.forWho].join(" ");
+    let score=0;
+    answers.split(/\s+/).forEach(w=>{if(w.length>2&&text.includes(w))score+=2});
+    if(/دهنية|مختلطة/.test(answers)&&/دهنية|مختلطة|matt|sebum|oil/i.test(text))score+=3;
+    if(/جافة|حساسة/.test(answers)&&/جافة|حساسة|cica|repair|hyalur/i.test(text))score+=3;
+    if(/حبوب/.test(answers)&&/حبوب|acne|salicylic|azelaic/i.test(text))score+=3;
+    if(/بقع|تصبغات/.test(answers)&&/تفتيح|bright|vitamin c|white/i.test(text))score+=3;
+    if(p.old>p.price)score+=1;
+    return {p,score};
+  }).sort((a,b)=>b.score-a.score||a.p.price-b.p.price).slice(0,3);
+  if(!scored.length)return "";
+  return `<div class="recbox"><h4>ترشيح مبدئي قبل رد د. ريهام</h4><p>دي منتجات متاحة قريبة من إجاباتك، مش تشخيص ولا بديل عن مراجعة د. ريهام. ابعتي الملخص للتأكيد قبل الطلب.</p><div class="recitems">${scored.map(({p})=>`<div class="recitem">${pic(p)}<div><b dir="auto">${esc(p.name)}</b><span class="tiny">${esc(briefOf(p))} · ${money(p.price)}</span></div><button type="button" data-add="${esc(p.id)}">للسلة</button></div>`).join("")}</div></div>`;
+}
 function wSteps(){
   const s=[{k:"topic",g:"topic"}];
   if(W.topic) TOPICS[W.topic].q.forEach(q=>s.push({k:"t",q,g:"topic"}));
@@ -1102,7 +1247,7 @@ function wRender(){
   $("#wBack").style.visibility = W.i?"visible":"hidden";
   let h="", f="";
   if(st.k==="topic"){
-    h=`<h4 id="wq">عايزة تسألي عن إيه؟</h4><p class="hint">اختاري موضوع واحد.</p><div class="opts">${Object.entries(TOPICS).map(([k,v])=>`<button data-topic="${k}" aria-pressed="${W.topic===k}">${v.t}</button>`).join("")}</div>`;
+    h=`<h4 id="wq">عايزة تسألي عن إيه؟</h4><p class="hint">اختاري موضوع واحد. الاستشارة حوالي دقيقتين، وإجاباتك بتتحفظ مؤقتًا في جلسة المتصفح بس عشان تقدري تكملي، وتقدري تمسحيها في أي وقت.</p><div class="opts">${Object.entries(TOPICS).map(([k,v])=>`<button data-topic="${k}" aria-pressed="${W.topic===k}">${v.t} · ${wQuestionCount(k)} سؤال</button>`).join("")}</div><p><button type="button" class="resetfilters" id="wClear">مسح إجابات الاستشارة</button></p>`;
   } else if(st.q){
     const [title,opts,multi,key]=st.q, cur=W.ans[title]||[];
     h=`<h4 id="wq">${title}</h4><p class="hint">${multi?"ممكن تختاري أكتر من اختيار.":"اختاري إجابة واحدة."}</p><div class="opts${multi?" m":""}">${opts.map(o=>`<button data-opt="${esc(o)}" aria-pressed="${cur.includes(o)}">${o}</button>`).join("")}</div>`;
@@ -1125,11 +1270,12 @@ function wRender(){
      ${hasFlag()?`<div class="flag"><b>تنبيه:</b> اخترتي أعراض محتاجة كشف دكتور، ود. ريهام هتوجهك.</div>`:""}
      <div class="sumc"><div class="h"><b>${esc(T.t)}</b><button data-jump="${idx("topic")}">تعديل</button></div>${T.q.map(q=>`<p><span>${q[0]}</span><b>${esc(ansText(q))}</b></p>`).join("")||`<p><span>سؤال عام</span></p>`}</div>
      <div class="sumc"><div class="h"><b>معلومات الأمان</b><button data-jump="${idx("safety")}">تعديل</button></div>${SAFETY.map(q=>`<p><span>${q[0]}</span><b>${esc(ansText(q))}</b></p>`).join("")}</div>
+     ${wRecommendation()}
      ${W.note?`<div class="sumc"><div class="h"><b>ملاحظاتك</b><button data-jump="${idx("note")}">تعديل</button></div><p>${esc(W.note)}</p></div>`:""}
      <div class="sumc"><div class="h"><b>بياناتك</b><button data-jump="${idx("contact")}">تعديل</button></div><p><span>الاسم</span><b>${esc(W.name)}</b></p><p><span>الموبايل</span><b>${esc(W.phone)}</b></p></div>`;
-    f=`<button class="btn bw" id="wSend">إرسال على واتساب</button><button class="btn b2" id="wAgain">استشارة جديدة</button>`;
+    f=`<button class="btn bw" id="wSend">إرسال على واتساب</button><button class="btn b2" id="wAgain">مسح وبدء استشارة جديدة</button>`;
   }
-  $("#wBody").innerHTML=h; $("#wFoot").innerHTML=f; $("#wFoot").hidden=!f;
+  $("#wBody").innerHTML=h; $("#wFoot").innerHTML=f; $("#wFoot").hidden=!f; wSaveSession();
   $("#wBody").scrollTop=0;
 }
 function wMsg(){
@@ -1159,7 +1305,9 @@ $("#wizard").addEventListener("click",e=>{
     if(st.k==="contact"){const er=!W.name.trim()?"اكتبي الاسم":!phoneOk(W.phone)?"رقم الموبايل مش صحيح":"";$("#wErr").textContent=er;if(er)return}
     wNext()}
   else if(b.id==="wBack"){W.i=Math.max(0,W.i-1);wRender()}
-  else if(b.id==="wSend"){saveConsult();sendWA(wMsg())}
+  else if(b.dataset.add){addToCart(b.dataset.add);wRender()}
+  else if(b.id==="wClear"){wReset();wRender();toast("اتمسحت إجابات الاستشارة")}
+  else if(b.id==="wSend"){uxEvent("consult_complete",W.topic||"");saveConsult();sendWA(wMsg());wClearSession()}
   else if(b.id==="wAgain"){wReset();wRender()}
 });
 
@@ -1184,8 +1332,13 @@ document.addEventListener("click", e=>{
     const rail=document.getElementById("rail-"+(b.dataset.railprev||b.dataset.railnext));
     if(rail)rail.scrollBy({left:(b.dataset.railnext?-1:1)*rail.clientWidth*.8,behavior:"smooth"});
   }
+  else if(b.dataset.routineProblem!==undefined){routineProblem=b.dataset.routineProblem;renderRoutines()}
+  else if(b.dataset.routineBudget!==undefined){routineBudget=b.dataset.routineBudget;renderRoutines()}
+  else if(b.dataset.compare!==undefined){const id=b.dataset.compare;if(COMPARE.has(id))COMPARE.delete(id);else if(COMPARE.size>=3){toast("المقارنة لحد 3 منتجات");return}else COMPARE.add(id);render();if($("#sheet").classList.contains("open"))refreshOpen()}
+  else if(b.id==="compareOpen"){openCompare()}
+  else if(b.id==="compareClear"){COMPARE.clear();render()}
   else if(b.dataset.emptyShop!==undefined){closeTop();$("#shop").scrollIntoView({behavior:"smooth"})}
-  else if(b.dataset.emptyConsult!==undefined){closeTop();if(!W||wSteps()[W.i].k==="done")wReset();open("#wizard");wRender();$("#wBody").focus()}
+  else if(b.dataset.emptyConsult!==undefined){closeTop();if(!W||wSteps()[W.i].k==="done")wRestore();uxEvent("consult_start","");open("#wizard");wRender();$("#wBody").focus()}
   else if(b.id==="loadMore"){visibleCount+=24;render()}
   else if(b.id==="bnCart"){const pf=ME||GUEST;if(pf){if(!$("#name").value)$("#name").value=pf.name||"";if(!$("#phone").value)$("#phone").value=pf.phone||""}open("#drawer");$("#cartTitle").focus()}
   else if(b.dataset.cat!==undefined){cat=b.dataset.cat;visibleCount=24;render();$("#count").scrollIntoView({block:"nearest"})}
@@ -1198,13 +1351,14 @@ document.addEventListener("click", e=>{
   else if(b.dataset.fav){toggleFav(b.dataset.fav)}
   else if(b.dataset.notify){toggleNotify(b.dataset.notify)}
   else if(b.id==="openAcct"){PENDING=null;AC.why="";if(!ME)AC.mode="reg";openAcct()}
-  else if("wizard" in b.dataset){if($("#sheet").classList.contains("open"))closeTop();if(!W||wSteps()[W.i].k==="done")wReset();open("#wizard");wRender();$("#wBody").focus()}
+  else if("wizard" in b.dataset){if($("#sheet").classList.contains("open"))closeTop();if(!W||wSteps()[W.i].k==="done")wRestore();uxEvent("consult_start","");open("#wizard");wRender();$("#wBody").focus()}
   else if(b.id==="menu"){const o=$("#nav").classList.toggle("open");b.setAttribute("aria-expanded",o)}
   else if(b.id==="pvCopy"){navigator.clipboard.writeText($("#pvMsg").textContent).then(()=>b.textContent="اتنسخت",()=>b.textContent="انسخيها يدوي")}
   else if(b.id==="odWa"){sendWA(PENDING_WA_MSG||"")}
   else if(b.id==="rvPrev"||b.id==="rvNext"){const r=$("#rv");r.scrollBy({left:(b.id==="rvNext"?-1:1)*r.clientWidth*.8,behavior:"smooth"})}
 });
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeTop()});
+window.addEventListener("pagehide",()=>{if(totals().n)uxEvent("cart_abandon_page",String(totals().n))});
 $("#cartTitle").tabIndex=-1;
 $("#q").addEventListener("input",e=>{query=e.target.value;visibleCount=24;render()});
 $("#fTag").addEventListener("change",e=>{fTag=e.target.value;visibleCount=24;render()});
@@ -1221,11 +1375,29 @@ document.addEventListener("pointerdown",e=>{
   document.addEventListener("pointermove",move);document.addEventListener("pointerup",up);
 });
 $("#zone").addEventListener("change",renderCart);
+function fieldError(id){
+  const el=$("#"+id),v=el.value.trim();
+  if(id==="name")return v.length<2?"اكتبي اسمك (حرفين على الأقل)":"";
+  if(id==="phone")return !v?"اكتبي رقم موبايلك عشان المندوب يكلمك":!phoneOk(v)?"رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01":"";
+  if(id==="addr")return v.length<5?"اكتبي العنوان بالتفصيل عشان نعرف نوصلك":"";
+  return "";
+}
+function validateField(id,show=true){
+  const el=$("#"+id),err=fieldError(id),box=$("#"+id+"Err");
+  if(box)box.textContent=show?err:"";
+  el.setAttribute("aria-invalid",show&&err?"true":"false");
+  return !err;
+}
+["name","phone","addr"].forEach(id=>{
+  $("#"+id).addEventListener("blur",()=>validateField(id,true));
+  $("#"+id).addEventListener("input",()=>{if($("#"+id+"Err").textContent)validateField(id,true)});
+});
 $("#form").addEventListener("submit",async e=>{
   e.preventDefault();
   const t=totals(), name=$("#name").value.trim(), phone=$("#phone").value.trim(), addr=$("#addr").value.trim(), notes=$("#notes").value.trim();
-  const err = !SHEET_OK?"المنتجات الحقيقية لسه ما اتحمّلتش، استني ثواني وجربي تاني":!t.lines.length?"السلة فاضية":!name?"اكتبي اسمك":!phone?"اكتبي رقم موبايلك عشان المندوب يكلمك":!phoneOk(phone)?"رقم الموبايل لازم يكون 11 رقم ويبدأ بـ 01":!addr?"اكتبي العنوان عشان نعرف نوصلك":"";
-  $("#err").textContent = err; if(err) return;
+  const invalid=["name","phone","addr"].filter(id=>!validateField(id,true));
+  const err = !SHEET_OK?"المنتجات الحقيقية لسه ما اتحمّلتش، استني ثواني وجربي تاني":!t.lines.length?"السلة فاضية":invalid.length?"راجعي الحقول المحددة تحت كل خانة":"";
+  $("#err").textContent = err; if(err){if(invalid.length)$("#"+invalid[0]).focus();return}
   const L=["طلب جديد من موقع Dr. Reham",""];
   t.lines.forEach(l=>{L.push(`• ${l.p.name} × ${l.n} = ${l.p.price*l.n} ${CONFIG.currency}`);if(l.p.routine)rItems(l.p.routine).forEach(x=>L.push("   - "+x.name))});
   L.push("",`المنتجات: ${t.sub} ${CONFIG.currency}`,`منطقة التوصيل: ${t.z.name}`,`التوصيل: ${t.free?"مجاني":t.ship==null?"يتحدد بعد إرسال العنوان":t.ship+" "+CONFIG.currency}`,`الإجمالي: ${t.total} ${CONFIG.currency}${t.ship==null?" (من غير التوصيل)":""}`,"الدفع: كاش عند الاستلام",
@@ -1265,9 +1437,12 @@ function applyConfig(){
 {const ph=$("#heroPh");if(CONFIG.heroImage&&ph)ph.outerHTML=`<img src="${esc(imgUrl(CONFIG.heroImage))}" alt="منتجات Dr. Reham">`}
 $("#areaList").innerHTML = CONFIG.areas.map(a=>`<li>${esc(a)}</li>`).join("");
 $("#feeBig").textContent = CONFIG.deliveryFee;
-$("#feeNote").textContent = CONFIG.currency + (CONFIG.freeDeliveryOver?" · ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"") + " · القرى: السعر بعد إرسال العنوان";
+$("#feeNote").textContent = CONFIG.currency + (CONFIG.freeDeliveryOver?" · ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"") + " · " + CONFIG.villageDeliveryText;
 $("#returnTxt").textContent = CONFIG.returnPolicy;
-$("#feeFaq").textContent = "داخل حوش عيسى "+money(CONFIG.deliveryFee)+(CONFIG.freeDeliveryOver?"، ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"")+". القرى التابعة: سعر التوصيل يتحدد بعد إرسال العنوان وتأكيده على واتساب.";
+$("#feeFaq").textContent = "داخل حوش عيسى "+money(CONFIG.deliveryFee)+(CONFIG.freeDeliveryOver?"، ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"")+". "+CONFIG.villageDeliveryText;
+$("#zoneNote").textContent=CONFIG.villageDeliveryText;
+$("#cancelTxt").textContent=CONFIG.cancelPolicy;
+$("#privacyTxt").textContent=CONFIG.privacyPolicy;
 fillZones();
 {const hl=CONFIG.hours.map(h=>h[1]?h[0]+" "+h[1]:h[0]).join("، ");document.querySelectorAll(".hrsTxt").forEach(e=>e.textContent=hl)}
 $("#hours").innerHTML = `<b style="color:var(--brown)">مواعيد الرد على واتساب</b>`+CONFIG.hours.map(h=>`<p><span>${esc(h[0])}</span><b>${esc(h[1])}</b></p>`).join("")+``;
@@ -1322,6 +1497,9 @@ async function loadSheet(){
     if(g("مناطق التغطية")) CONFIG.areas=g("مناطق التغطية").split(/[,،]/).map(x=>x.trim()).filter(Boolean);
     if(g("مواعيد الرد 1")||g("مواعيد الرد 2")) CONFIG.hours=[g("مواعيد الرد 1"),g("مواعيد الرد 2")].filter(Boolean).map(x=>{const i=x.indexOf(":");return i>0?[x.slice(0,i).trim(),x.slice(i+1).trim()]:[x,""]});
     if(g("سياسة الإرجاع")) CONFIG.returnPolicy=g("سياسة الإرجاع");
+    if(g("سعر توصيل القرى")) CONFIG.villageDeliveryText=g("سعر توصيل القرى");
+    if(g("سياسة الإلغاء")) CONFIG.cancelPolicy=g("سياسة الإلغاء");
+    if(g("سياسة الخصوصية")) CONFIG.privacyPolicy=g("سياسة الخصوصية");
     CONFIG.socials=[["فيسبوك",g("لينك فيسبوك")||""],["إنستجرام",g("لينك إنستجرام")||""]];
     if(g("إظهار آراء العميلات")!==undefined) SHOW_REVIEWS=String(g("إظهار آراء العميلات")).trim()==="نعم";
   }
@@ -1399,7 +1577,7 @@ function refreshOpen(){
 function sheetFoot(p){
   $("#shFoot").innerHTML = (p.out ? `<button class="btn b2" style="flex:1" data-notify="${esc(p.id)}">${REQ.has(p.id)?"هنبلغك أول ما يرجع ✓ (دوسي للإلغاء)":"خلصان حالياً · بلغيني لما يرجع"}</button>`
     : cart[p.id] ? qtyStep(p)+`<button class="btn b1" style="flex:1" data-close>كمّلي تسوق · ${money(p.price*cart[p.id])}</button>`
-    : `<button class="btn b1" style="flex:1" data-add="${esc(p.id)}">أضيفي للسلة · ${money(p.price)}</button>`) + favBtn(p.id,true);
+    : `<button class="btn b1" style="flex:1" data-add="${esc(p.id)}">أضيفي للسلة · ${money(p.price)}</button>`) + `<a class="btn bw" style="flex:1;text-decoration:none" target="_blank" rel="noopener" href="${esc(waProductUrl(p))}">واتساب مباشر</a><button type="button" class="btn b2" data-compare="${esc(p.id)}" aria-pressed="${COMPARE.has(p.id)}">${COMPARE.has(p.id)?"في المقارنة ✓":"قارني"}</button>` + favBtn(p.id,true);
 }
 function logView(id){if(!ME){LVIEWS[id]=(LVIEWS[id]||0)+1;const k=Object.keys(LVIEWS);if(k.length>120)delete LVIEWS[k[0]];LS("drreham-views",LVIEWS);return}if(TOKEN&&ME)rpc("store_log_view",{p_token:TOKEN,p_code:id}).then(()=>{const v=(ME.views||[]).find(x=>x.code===id);v?v.n++:(ME.views=ME.views||[]).push({code:id,n:1,at:new Date().toISOString()})}).catch(()=>{})}
 function logOrder(t){
