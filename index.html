@@ -355,7 +355,7 @@ body{padding-bottom:0}
 .fchip{min-height:40px;border:1px solid var(--gold);background:#FBF1DE;color:var(--brown);border-radius:999px;padding:0 12px;font-weight:700;font-size:13px}
 .resetfilters{min-height:40px;border:0;background:none;color:#B4432F;font-weight:700;text-decoration:underline}
 .loadmore{display:flex;margin:22px auto 0;min-width:min(320px,100%)}
-.loadmore[hidden]{display:none!important}
+.loadmore[hidden],#sumBox[hidden],#cartFoot[hidden]{display:none!important}
 .skel{border:1px solid var(--line);border-radius:18px;background:var(--card);padding:12px;min-height:250px;overflow:hidden}
 .skel i{display:block;border-radius:12px;background:linear-gradient(90deg,var(--beige),#fff,var(--beige));background-size:200% 100%;animation:skel 1.2s infinite linear}
 .skel .a{height:118px}.skel .b{height:16px;margin-top:14px;width:72%}.skel .c{height:14px;margin-top:9px;width:88%}.skel .d{height:42px;margin-top:18px}
@@ -856,9 +856,10 @@ const SEARCH_ALIASES = [
   ["ماسك","mask"],["تونر","toner"],["مزيل عرق","deodorant"],["كريم شمس","sun cream"]
 ];
 function searchText(p){
-  let text=normSearch([p.name,brandName(p),p.size,p.cat,p.tag,p.brief,p.forWho,p.note,p.avoid,p.how].join(" "));
+  const core=normSearch([p.name,brandName(p),p.size,p.cat,p.tag,p.brief].join(" "));
+  let text=normSearch([core,p.forWho,p.note,p.avoid,p.how].join(" "));
   for(const group of SEARCH_ALIASES){
-    if(group.some(term=>text.includes(normSearch(term)))) text+=" "+group.map(normSearch).join(" ");
+    if(group.some(term=>core.includes(normSearch(term)))) text+=" "+group.map(normSearch).join(" ");
   }
   return text;
 }
