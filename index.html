@@ -385,7 +385,7 @@ body{padding-bottom:0}
 .unitprice{color:var(--mute);font-size:11.5px;font-weight:600}.typear{color:var(--golddk);font-size:12px;font-weight:700}
 .fielderr{color:#B4432F;font-size:13px;font-weight:700;min-height:0}.f[aria-invalid="true"]{border-color:#B4432F!important;box-shadow:0 0 0 2px rgba(180,67,47,.12)}
 .comparebar{position:fixed;inset-inline:12px;bottom:76px;z-index:9;background:var(--brown);color:#fff;border-radius:16px;padding:10px 12px;display:flex;align-items:center;gap:10px;box-shadow:0 10px 30px rgba(62,39,36,.25)}.comparebar[hidden]{display:none!important}.comparebar button{min-height:42px;border:0;border-radius:12px;padding:0 14px;font-weight:800}.comparebar .go{background:#fff;color:var(--brown)}.comparebar .clear{background:transparent;color:#fff;text-decoration:underline}
-.comparegrid{display:grid;gap:12px}.comparecard .pic{height:130px;overflow:hidden;display:grid;place-items:center;background:#fff;border-radius:12px}.comparecard .pic img{width:100%;height:100%;object-fit:contain}.comparecard .pic svg{max-width:100%;max-height:100%}.comparecard{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}.comparecard h4{margin:4px 0;color:var(--brown)}.comparecard dl{display:grid;gap:8px;margin:10px 0}.comparecard dt{font-weight:800;color:var(--golddk)}.comparecard dd{margin:0;color:var(--mute);line-height:1.55}
+.comparegrid{display:grid;gap:12px}.comparecard .pic{position:relative;height:130px;max-height:130px;overflow:hidden;display:grid;place-items:center;background:#fff;border-radius:12px}.comparecard .pic img{position:absolute;inset:0;width:100%;height:100%;max-height:130px;object-fit:contain}.comparecard .pic svg{max-width:100%;max-height:100%}.comparecard{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--card)}.comparecard h4{margin:4px 0;color:var(--brown)}.comparecard dl{display:grid;gap:8px;margin:10px 0}.comparecard dt{font-weight:800;color:var(--golddk)}.comparecard dd{margin:0;color:var(--mute);line-height:1.55}
 .recbox{background:#FBF6F2;border:1px solid var(--gold);border-radius:16px;padding:14px;margin-bottom:12px}.recbox h4{margin:0 0 6px;color:var(--brown)}.recitems{display:grid;gap:8px;margin-top:10px}.recitem{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px}.recitem img,.recitem svg{width:46px;height:46px;object-fit:contain;flex:none}.recitem b{display:block;color:var(--brown);line-height:1.4}.recitem button{margin-inline-start:auto;min-height:40px;border:0;border-radius:10px;background:var(--brown);color:#fff;font-weight:700;padding:0 12px}
 .notify-product{display:flex;gap:12px;align-items:center;background:var(--beige);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:14px}.notify-product img,.notify-product svg{width:54px;height:54px;object-fit:contain;flex:none}.notify-product b{display:block;color:var(--brown);line-height:1.45}
 @media(max-width:760px){.filterrow{grid-template-columns:1fr 1fr}.railctl{display:none}}
@@ -1059,13 +1059,14 @@ function fillFilterOptions(){
   brandEl.value=brands.includes(fBrand)?fBrand:""; if(brandEl.value!==fBrand)fBrand=brandEl.value;
   $("#fPrice").value=fPrice; $("#fSort").value=fSort;
 }
+const canonFilter=v=>normSearch(v).split(" ").map(w=>w.replace(/^ال/,"")).join(" ");
 function filteredProducts(){
   const q=normSearch(query);
   let list=products.filter(p=>{
     if(cat===FAVS&&!FAV.has(p.id))return false;
     if(cat===OFFERS&&!(p.old>p.price&&!p.out))return false;
     if(cat!=="الكل"&&cat!==FAVS&&cat!==OFFERS&&p.cat!==cat)return false;
-    if(fTag&&normSearch(fTag)!==normSearch(cat)&&p.tag!==fTag)return false;
+    if(fTag&&canonFilter(fTag)!==canonFilter(cat)&&p.tag!==fTag)return false;
     if(fBrand&&brandName(p)!==fBrand)return false;
     if(fPrice){if(p.out)return false;const [lo,hi]=fPrice.split("-").map(Number);if(p.price<lo||p.price>hi)return false}
     if(q&&!matchesSearch(p,q))return false;
@@ -1084,7 +1085,7 @@ function renderActiveFilters(){
   const chips=[];
   if(query.trim())chips.push(["query","بحث: "+query.trim()]);
   if(cat!=="الكل")chips.push(["cat",cat]);
-  if(fTag&&normSearch(fTag)!==normSearch(cat))chips.push(["tag",fTag]);
+  if(fTag&&canonFilter(fTag)!==canonFilter(cat))chips.push(["tag",fTag]);
   if(fBrand)chips.push(["brand",fBrand]);
   if(fPrice)chips.push(["price",$("#fPrice").selectedOptions[0]?.textContent||"السعر"]);
   if(fSort!=="rec")chips.push(["sort",$("#fSort").selectedOptions[0]?.textContent||"الترتيب"]);
@@ -1235,6 +1236,7 @@ function wRecommendation(){
   if(W.topic==="sun")pool=pool.filter(p=>p.cat==="واقي الشمس");
   else if(W.topic==="hair")pool=pool.filter(p=>p.cat==="العناية بالشعر");
   else if(W.topic==="face")pool=pool.filter(p=>["العناية بالبشرة","واقي الشمس"].includes(p.cat));
+  if(/شفاف/.test(answers))pool=pool.filter(p=>!/tinted|ملون|تنتد/i.test([p.name,p.brief,p.forWho].join(" ")));
   const scored=pool.map(p=>{
     const text=[p.name,p.tag,p.brief,p.forWho].join(" ");
     let score=0;
