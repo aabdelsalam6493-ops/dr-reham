@@ -1059,7 +1059,7 @@ function fillFilterOptions(){
   brandEl.value=brands.includes(fBrand)?fBrand:""; if(brandEl.value!==fBrand)fBrand=brandEl.value;
   $("#fPrice").value=fPrice; $("#fSort").value=fSort;
 }
-const canonFilter=v=>normSearch(v).split(" ").map(w=>w.replace(/^ال/,"")).join(" ");
+const canonFilter=v=>normSearch(v).replace(/واقي الشمس|واقي شمس/g,"sunscreen").split(" ").map(w=>w.replace(/^ال/,"")).join(" ");
 function filteredProducts(){
   const q=normSearch(query);
   let list=products.filter(p=>{
