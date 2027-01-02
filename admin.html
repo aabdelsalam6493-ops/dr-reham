@@ -137,7 +137,6 @@ function productEditor(x){
     <label class="fl full">رابط الصورة أو اسمها<input class="f" id="pf_image" dir="ltr" value="${esc(p.image||"")}" placeholder="images/P157.webp أو https://..."></label>
     <div class="full row"><img id="pf_preview" class="pthumb" alt="" src="${esc(imgUrl(p.image))}" ${imgUrl(p.image)?"":"hidden"}><span class="tiny">الصورة لازم تكون نضيفة ومطابقة للحجم والعبوة.</span></div>
     <label class="fl full">نبذة قصيرة<textarea class="f" id="pf_brief">${esc(p.brief||"")}</textarea></label>
-    <label class="fl full">رأي د. ريهام<textarea class="f" id="pf_opinion">${esc(p.opinion||"")}</textarea></label>
     <label class="fl full">مناسب لمين<textarea class="f" id="pf_for">${esc(p.for_who||"")}</textarea></label>
     <label class="fl full">مين يتجنبه<textarea class="f" id="pf_avoid">${esc(p.avoid||"")}</textarea></label>
     <label class="fl full">طريقة الاستخدام<textarea class="f" id="pf_how">${esc(p.how||"")}</textarea></label>
@@ -286,7 +285,7 @@ document.addEventListener("click",async e=>{
     const product={code:$("#pf_code").value.trim(),name:$("#pf_name").value.trim(),brand:$("#pf_brand").value.trim(),size:$("#pf_size").value.trim(),
       category:$("#pf_category").value.trim(),tag:$("#pf_tag").value.trim(),price:Number($("#pf_price").value),old_price:Number($("#pf_old").value||0),
       lead_hours:Number($("#pf_lead").value||48),image:$("#pf_image").value.trim(),status:$("#pf_status").value,
-      brief:$("#pf_brief").value,opinion:$("#pf_opinion").value,for_who:$("#pf_for").value,avoid:$("#pf_avoid").value,how:$("#pf_how").value,
+      brief:$("#pf_brief").value,opinion:"",for_who:$("#pf_for").value,avoid:$("#pf_avoid").value,how:$("#pf_how").value,
       sort_order:$("#pf_sort").value===""?null:Number($("#pf_sort").value)};
     const routineIds=[...document.querySelectorAll(".pf_routine:checked")].map(x=>x.value);
     b.disabled=true;$("#pMsg").textContent="بنحفظ...";

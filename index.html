@@ -900,6 +900,7 @@ function waProductUrl(p){
   const msg="أهلاً د. ريهام، عايزة أطلب المنتج ده: "+p.name+(p.out?" (ظاهر إنه خلصان، هل هيرجع قريب؟)":" بسعر "+money(p.price));
   return "https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent(msg);
 }
+const waAskUrl = p => "https://wa.me/"+CONFIG.whatsapp+"?text="+encodeURIComponent("أهلاً د. ريهام، عايزة أستشيرك عن المنتج ده: "+p.name);
 const ROUTINE_DEFS=[
  {id:"oily",title:"روتين البشرة الدهنية والمختلطة",desc:"تنظيف لطيف وترطيب خفيف وحماية من الشمس.",steps:[["غسول"],["مرطب"],["واقي شمس"]],match:/دهنية|دهني|مختلطة|sebum|sebio|matt|acne|oil/i},
  {id:"dry",title:"روتين البشرة الجافة والحساسة",desc:"تنظيف هادي وترطيب ودعم لحاجز البشرة.",steps:[["غسول"],["مرطب","سيروم"],["واقي شمس"]],match:/جافة|حساسة|cica|repair|hyalur|ceramide|sensitive|dry/i},
@@ -1156,7 +1157,7 @@ function renderCart(){
 function openSheet(id){
   const p=byId(id); if(!p) return;
   const save=p.old>p.price?p.old-p.price:0;
-  const hasInfo=[p.note,p.forWho,p.avoid,p.how].some(x=>String(x||"").trim());
+  const hasInfo=[p.forWho,p.avoid,p.how].some(x=>String(x||"").trim());
   $("#shBody").innerHTML = `<div class="hd"><div class="pic">${pic(p)}</div><div>
       <span class="brandline" dir="auto">${esc(brandName(p))}</span>
       <h3 id="shTitle" dir="auto">${esc(p.name)}</h3>
@@ -1166,11 +1167,11 @@ function openSheet(id){
       ${p.out?"":`<div class="price"><b>${money(p.price)}</b>${save?`<s>${money(p.old)}</s><span class="chip">وفّري ${money(save)}</span>`:""}</div>${unitPrice(p)?`<span class="unitprice">${esc(unitPrice(p))}</span>`:""}`}
     </div></div>
     ${hasInfo?`<dl>
-      ${p.note?`<div><dt>رأي د. ريهام</dt><dd>${esc(p.note)}</dd></div>`:""}
       ${p.forWho?`<div><dt>✓ مناسب لمين</dt><dd>${esc(p.forWho)}</dd></div>`:""}
       ${p.avoid?`<div class="avoid"><dt>✕ مين يتجنبه</dt><dd>${esc(p.avoid)}</dd></div>`:""}
       ${p.how?`<div><dt>طريقة الاستخدام</dt><dd>${esc(p.how)}</dd></div>`:`<div><dt>طريقة الاستخدام</dt><dd>استخدميه حسب تعليمات العبوة بالضبط، ولو التعليمات مش واضحة اسألي د. ريهام قبل الاستخدام.</dd></div>`}
     </dl>`:`<p class="detail-empty" style="margin-top:16px">معلومات المنتج التفصيلية هتتضاف بعد مراجعة د. ريهام.</p>`}
+    <a class="btn bw" style="width:100%;margin-top:14px" target="_blank" rel="noopener" href="${esc(waAskUrl(p))}">استشيري د. ريهام على واتساب</a>
     <p class="tiny" style="margin-top:14px">مش متأكدة إنه مناسب ليكي؟ <button class="x" style="min-width:0;font-size:13px;color:var(--golddk);font-weight:700;padding:0" data-wizard>اعملي الاستشارة المجانية</button></p>`;
   sheetFoot(p);
   open("#sheet"); logView(p.id);
@@ -1460,8 +1461,8 @@ $("#form").addEventListener("submit",async e=>{
 function applyConfig(){
 {const ph=$("#heroPh");if(CONFIG.heroImage&&ph)ph.outerHTML=`<img src="${esc(imgUrl(CONFIG.heroImage))}" alt="منتجات Dr. Reham">`}
 $("#areaList").innerHTML = CONFIG.areas.map(a=>`<li>${esc(a)}</li>`).join("");
-$("#feeBig").textContent = CONFIG.deliveryFee;
-$("#feeNote").textContent = CONFIG.currency + (CONFIG.freeDeliveryOver?" · ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"") + " · " + CONFIG.villageDeliveryText;
+$("#feeBig").textContent = money(CONFIG.deliveryFee);
+$("#feeNote").textContent = (CONFIG.freeDeliveryOver?"مجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver)+" · ":"") + CONFIG.villageDeliveryText;
 $("#returnTxt").textContent = CONFIG.returnPolicy;
 $("#feeFaq").textContent = "داخل حوش عيسى "+money(CONFIG.deliveryFee)+(CONFIG.freeDeliveryOver?"، ومجاني للطلبات فوق "+money(CONFIG.freeDeliveryOver):"")+". "+CONFIG.villageDeliveryText;
 $("#zoneNote").textContent=CONFIG.villageDeliveryText;
